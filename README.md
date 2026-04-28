@@ -112,3 +112,5 @@ If a module should be published as a container image by `release.yaml`, add this
 ```
 
 The release workflow discovers deployable modules from Maven metadata, so students do not need to maintain project-folder lists in GitHub Actions.
+
+V.1.0.0
