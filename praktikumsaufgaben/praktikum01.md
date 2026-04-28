@@ -13,7 +13,6 @@
 ## Epic A – Karte & Entdeckung
 
 - Als **neuer Student** möchte ich **Freizeitorte (Cafés, Parks, Bars) auf der Karte sehen**, damit ich meine Lieblingsplätze in Dortmund entdecken kann.
-- Als **Tourist** möchte ich **die Karte auf Deutsch oder Englisch nutzen**, damit ich mich in der Stadt orientieren kann, ohne Deutsch zu sprechen.
 - Als **Nutzer** möchte ich **Orte nach Kategorie (Essen, Sport, Kultur) filtern**, damit ich nicht von Informationen überwältigt werde.
 - (Als **Nutzer** möchte ich **Restaurantempfehlungen mit Bewertungen auf der Karte sehen**, damit ich gute Lokale in der Nähe finde.)
 
