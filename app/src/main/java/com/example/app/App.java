@@ -10,6 +10,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @SpringBootApplication
 @RestController
 @RequiredArgsConstructor
@@ -17,6 +19,8 @@ public class App {
 
     private final OfficialBuildingRepository officialBuildingRepository;
     private final RestaurantRepository restaurantRepository;
+    private final ParkRepository parkRepository;
+    private final SightsRepository sightsRepository;
 
     @GetMapping("/api/hello")
     public MessageResponse hello() {
@@ -45,13 +49,89 @@ public class App {
             bahnhof.setIsAchievement(true);
             bahnhof.setType(BuildingType.TRAIN_STATION);
             officialBuildingRepository.save(bahnhof);
-//            officialBuildingRepository.save(new OfficialBuilding("Dortmunder Rathaus", "Mo-Fr 8-18", "https://www.dortmund.de/rathaus/", 51.5142, 7.4653, 4.5, 100, true, BuildingType.OFFICE));
-//            repo.save(new Park("Westfalenpark", "Mo-Su 6-22", "https://www.dortmund.de/westfalenpark/", 51.4908, 7.4542, 4.7, 300, true));
-//            repo.save(new Park("Rombergpark", "Mo-Su 6-22", "https://www.dortmund.de/rombergpark/", 51.5167, 7.4667, 4.6, 150, true));
-//            restaurantRepository.save(new Restaurant("Dortmunder U", "Mo-Su 10-22", "https://www.dortmunder-u.de/", 51.5145, 7.4650, 4.3, 250, true));
-//            restaurantRepository.save(new Restaurant("Brauerei Zum Uerige", "Mo-Su 11-23", "https://www.uerige.de/", 51.5150, 7.4655, 4.4, 300, true));
-//            repo.save(new Sights("Reinoldikirche", "Mo-Su 9-18", "https://www.dortmund.de/reinoldikirche/", 51.5155, 7.4658, 4.2, 120, true));
-//            repo.save(new Sights("Florianturm", "Mo-Su 10-20", "https://www.dortmund.de/florianturm/", 51.4900, 7.4545, 4.5, 180, true));
+            var rathaus = new OfficialBuilding();
+            rathaus.setName("Dortmunder Rathaus");
+            rathaus.setOpeningHours("Mo-Fr 8-18");
+            rathaus.setLink("https://www.dortmund.de/rathaus/");
+            rathaus.setLatitude(51.5142);
+            rathaus.setLongitude(7.4653);
+            rathaus.setRating(4.5);
+            rathaus.setScorePoints(100);
+            rathaus.setIsAchievement(true);
+            rathaus.setType(BuildingType.OFFICE);
+            officialBuildingRepository.save(rathaus);
+            var westfalenpark = new Park();
+            westfalenpark.setName("Westfalenpark");
+            westfalenpark.setOpeningHours("Mo-Su 6-22");
+            westfalenpark.setLink("https://www.dortmund.de/westfalenpark/");
+            westfalenpark.setLatitude(51.4908);
+            westfalenpark.setLongitude(7.4542);
+            westfalenpark.setRating(4.7);
+            westfalenpark.setScorePoints(300);
+            westfalenpark.setIsAchievement(true);
+            westfalenpark.setDescription("");
+            westfalenpark.setDogsLeashed(false);
+            westfalenpark.setAreaSize(0.0);
+            westfalenpark.setEvents(List.of());
+            parkRepository.save(westfalenpark);
+            var rombergpark = new Park();
+            rombergpark.setName("Rombergpark");
+            rombergpark.setOpeningHours("Mo-Su 6-22");
+            rombergpark.setLink("https://www.dortmund.de/rombergpark/");
+            rombergpark.setLatitude(51.5167);
+            rombergpark.setLongitude(7.4667);
+            rombergpark.setRating(4.6);
+            rombergpark.setScorePoints(150);
+            rombergpark.setIsAchievement(true);
+            rombergpark.setDescription("");
+            rombergpark.setDogsLeashed(false);
+            rombergpark.setAreaSize(0.0);
+            rombergpark.setEvents(List.of());
+            parkRepository.save(rombergpark);
+            var dortmunderU = new Restaurant();
+            dortmunderU.setName("Dortmunder U");
+            dortmunderU.setOpeningHours("Mo-Su 10-22");
+            dortmunderU.setLink("https://www.dortmunder-u.de/");
+            dortmunderU.setLatitude(51.5145);
+            dortmunderU.setLongitude(7.4650);
+            dortmunderU.setRating(4.3);
+            dortmunderU.setScorePoints(250);
+            dortmunderU.setIsAchievement(true);
+            dortmunderU.setMenu("");
+            restaurantRepository.save(dortmunderU);
+            var uerige = new Restaurant();
+            uerige.setName("Brauerei Zum Uerige");
+            uerige.setOpeningHours("Mo-Su 11-23");
+            uerige.setLink("https://www.uerige.de/");
+            uerige.setLatitude(51.5150);
+            uerige.setLongitude(7.4655);
+            uerige.setRating(4.4);
+            uerige.setScorePoints(300);
+            uerige.setIsAchievement(true);
+            uerige.setMenu("");
+            restaurantRepository.save(uerige);
+            var reinoldikirche = new Sights();
+            reinoldikirche.setName("Reinoldikirche");
+            reinoldikirche.setOpeningHours("Mo-Su 9-18");
+            reinoldikirche.setLink("https://www.dortmund.de/reinoldikirche/");
+            reinoldikirche.setLatitude(51.5155);
+            reinoldikirche.setLongitude(7.4658);
+            reinoldikirche.setRating(4.2);
+            reinoldikirche.setScorePoints(120);
+            reinoldikirche.setIsAchievement(true);
+            reinoldikirche.setDescription("");
+            sightsRepository.save(reinoldikirche);
+            var florianturm = new Sights();
+            florianturm.setName("Florianturm");
+            florianturm.setOpeningHours("Mo-Su 10-20");
+            florianturm.setLink("https://www.dortmund.de/florianturm/");
+            florianturm.setLatitude(51.4900);
+            florianturm.setLongitude(7.4545);
+            florianturm.setRating(4.5);
+            florianturm.setScorePoints(180);
+            florianturm.setIsAchievement(true);
+            florianturm.setDescription("");
+            sightsRepository.save(florianturm);
         };
     }
 }

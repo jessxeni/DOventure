@@ -4,10 +4,14 @@ import com.example.app.map.MapObjectInterface;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 
 @RequiredArgsConstructor
 @Entity
+@Getter
+@Setter
 public class Sights implements MapObjectInterface {
   @Id
   @GeneratedValue
