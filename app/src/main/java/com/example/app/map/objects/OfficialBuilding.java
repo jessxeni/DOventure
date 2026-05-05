@@ -7,10 +7,12 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 
 @RequiredArgsConstructor
 @Entity
 @Getter
+@Setter
 public class OfficialBuilding implements MapObjectInterface {
   @Id
   @GeneratedValue
