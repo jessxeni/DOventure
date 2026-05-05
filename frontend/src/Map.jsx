@@ -8,7 +8,7 @@ function Map() {
     <MapContainer
       center={MAP_CENTER}
       zoom={MAP_ZOOM}
-      style={{ width: '100vw', height: '100vh' }}
+      style={{ width: '50vw', height: '50vh' }}
     >
       <TileLayer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
