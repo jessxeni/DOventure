@@ -1,0 +1,58 @@
+package com.example.app.user;
+
+import org.springframework.stereotype.Service;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+
+
+@Service
+public class UserService {
+	private final UserRepository userRepository;
+
+
+    public UserService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
+    // Sample data initialization moved to a CommandLineRunner bean in the main application class
+
+	public User createUser(User user) {
+		if (user.getCreatedAt() == null) {
+			user.setCreatedAt(Instant.now());
+		}
+		return userRepository.save(user);
+	}
+
+	public Optional<User> getUser(Long id) {
+		return userRepository.findById(id);
+	}
+
+	public List<User> getAllUsers() {
+		return userRepository.findAll();
+	}
+
+	public Optional<User> updateUser(User update) {
+		Long id = update.getId();
+		if (id == null) {
+			// No id provided by frontend -> cannot update
+			return Optional.empty();
+		}
+		return userRepository.findById(id).map(existing -> {
+			// Respect the id coming from the frontend; keep original createdAt if not provided
+			if (update.getCreatedAt() == null) {
+				update.setCreatedAt(existing.getCreatedAt());
+			}
+			return userRepository.save(update);
+		});
+	}
+
+	public boolean deleteUser(Long id) {
+		if (userRepository.existsById(id)) {
+			userRepository.deleteById(id);
+			return true;
+		}
+		return false;
+	}
+}
