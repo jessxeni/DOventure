@@ -6,15 +6,14 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.List;
-import java.util.UUID;
 
 
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
-    private final UserManagement userManagement;
+    private final UserService userManagement;
 
-    public UserController(UserManagement userManagement) {
+    public UserController(UserService userManagement) {
         this.userManagement = userManagement;
     }
 
@@ -24,7 +23,7 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<User> getUser(@PathVariable UUID id) {
+    public ResponseEntity<User> getUser(@PathVariable Long id) {
         return userManagement.getUser(id)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
@@ -37,20 +36,18 @@ public class UserController {
         return ResponseEntity.created(location).body(created);
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<User> updateUser(@PathVariable UUID id, @RequestBody User user) {
-        return userManagement.updateUser(id, user)
+    @PutMapping
+    public ResponseEntity<User> updateUser(@RequestBody User user) {
+        return userManagement.updateUser(user)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteUser(@PathVariable UUID id) {
-        boolean removed = userManagement.deleteUser(id);
-        if (removed) {
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.notFound().build();
+    public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
+        return userManagement.deleteUser(id)
+                ? ResponseEntity.noContent().build()
+                : ResponseEntity.notFound().build();
     }
 }
 
