@@ -42,7 +42,7 @@ public class App {
             try {
                 if (userRepository.findByUsername("jdoe").isEmpty()) {
                     // let JPA generate the id by passing null
-                    User u = new User(null, "jdoe", "jdoe@example.com", "John", "Doe", Instant.now());
+                    User u = new User(null, "jdoe", "jdoe@example.com", "John", "Doe", Instant.now(), 0);
                     userRepository.save(u);
                 }
             } catch (Exception ex) {
