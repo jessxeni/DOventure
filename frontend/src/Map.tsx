@@ -10,8 +10,27 @@ interface MapObject {
   longitude: number;
   rating: number | null;
   scorePoints: number;
-  isAchievement: boolean;
+  isAchievement: boolean | null;
+  // OfficialBuilding
+  type?: string | null;
+  // Restaurant
+  menu?: string | null;
+  // Park & Sights
+  description?: string | null;
+  // Park
+  dogsLeashed?: boolean | null;
+  areaSize?: number | null;
+  events?: string[] | null;
 }
+
+const BUILDING_TYPE_LABELS: Record<string, string> = {
+  TRAIN_STATION: 'Bahnhof',
+  OFFICE: 'Büro',
+  EDUCATIONAL_INSTITUTION: 'Bildungseinrichtung',
+  MUSEUM: 'Museum',
+  HOSPITAL: 'Krankenhaus',
+  LIBRARY: 'Bibliothek',
+};
 
 const MAP_CENTER: [number, number] = [51.5140256031405, 7.463006133242843];
 const MAP_ZOOM = 13;
