@@ -1,22 +1,42 @@
-import React, { useEffect, useState } from 'react';
+import { useState } from 'react';
+import Map from './Map';
+import './index.css';
+
+const SCORE = 0;
+
+const routes = {
+  '/': 'Karte',
+  '/profile': 'Profil',
+};
+
+function getPath() {
+  return window.location.pathname === '/profile' ? '/profile' : '/';
+}
+
+function Header({ pageName, onClickProfile }) {
+  return (
+    <header>
+      <strong>{pageName}</strong>
+      <span>Score: {SCORE}</span>
+      <button type="button" onClick={onClickProfile}>Profil</button>
+    </header>
+  );
+}
 
 function App() {
-  const [data, setData] = useState(null);
+  const [path, setPath] = useState(getPath);
+  const pageName = routes[path];
 
-  useEffect(() => {
-    const API_URL = import.meta.env.VITE_API_URL;
-
-    fetch(`${API_URL}/api/users`)
-        .then(res => res.json())
-        .then(data => setData(data))
-        .catch(err => console.error(err));
-  }, []);
+  const goToProfile = () => {
+    window.history.pushState({}, '', '/profile');
+    setPath('/profile');
+  };
 
   return (
-      <div>
-        <h1>Backend Daten:</h1>
-        <pre>{JSON.stringify(data, null, 2)}</pre>
-      </div>
+    <>
+      <Header pageName={pageName} onClickProfile={goToProfile} />
+      {path !== '/profile' && <Map />}
+    </>
   );
 }
 
