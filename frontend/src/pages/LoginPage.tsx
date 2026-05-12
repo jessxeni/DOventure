@@ -1,64 +1,64 @@
-import { FormEvent, useState } from 'react';
-import type { LoginCredentials } from '../auth';
+import {FormEvent, useState} from 'react';
+import type {LoginCredentials} from '../utils/auth';
 import './login.css';
 
 interface LoginPageProps {
-  onLogin: (credentials: LoginCredentials) => Promise<void>;
+    onLogin: (credentials: LoginCredentials) => Promise<void>;
 }
 
-export default function LoginPage({ onLogin }: LoginPageProps) {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [errorMessage, setErrorMessage] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+export default function LoginPage({onLogin}: LoginPageProps) {
+    const [username, setUsername] = useState('');
+    const [password, setPassword] = useState('');
+    const [errorMessage, setErrorMessage] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setErrorMessage('');
-    setIsSubmitting(true);
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        setErrorMessage('');
+        setIsSubmitting(true);
 
-    try {
-      await onLogin({ username: username.trim(), password });
-    } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Login failed.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+        try {
+            await onLogin({username: username.trim(), password});
+        } catch (error) {
+            setErrorMessage(error instanceof Error ? error.message : 'Login failed.');
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
 
-  return (
-    <main className="login-page">
-      <form className="login-card" onSubmit={handleSubmit}>
-        <h1>DOventure</h1>
+    return (
+        <main className="login-page">
+            <form className="login-card" onSubmit={handleSubmit}>
+                <h1>DOventure</h1>
 
-        <label className="login-field">
-          Username
-          <input
-            type="text"
-            autoComplete="username"
-            value={username}
-            onChange={(event) => setUsername(event.target.value)}
-            required
-          />
-        </label>
+                <label className="login-field">
+                    Username
+                    <input
+                        type="text"
+                        autoComplete="username"
+                        value={username}
+                        onChange={(event) => setUsername(event.target.value)}
+                        required
+                    />
+                </label>
 
-        <label className="login-field">
-          Password
-          <input
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            required
-          />
-        </label>
+                <label className="login-field">
+                    Password
+                    <input
+                        type="password"
+                        autoComplete="current-password"
+                        value={password}
+                        onChange={(event) => setPassword(event.target.value)}
+                        required
+                    />
+                </label>
 
-        {errorMessage && <p className="login-error">{errorMessage}</p>}
+                {errorMessage && <p className="login-error">{errorMessage}</p>}
 
-        <button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Logging in...' : 'Login'}
-        </button>
-      </form>
-    </main>
-  );
+                <button type="submit" disabled={isSubmitting}>
+                    {isSubmitting ? 'Logging in...' : 'Login'}
+                </button>
+            </form>
+        </main>
+    );
 }
