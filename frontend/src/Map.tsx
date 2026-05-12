@@ -1,15 +1,27 @@
 import { useEffect, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 
-const MAP_CENTER = [51.1, 10.4];
+interface MapObject {
+  id: number;
+  name: string;
+  openingHours: string | null;
+  link: string | null;
+  latitude: number;
+  longitude: number;
+  rating: number | null;
+  scorePoints: number;
+  isAchievement: boolean;
+}
+
+const MAP_CENTER: [number, number] = [51.1, 10.4];
 const MAP_ZOOM = 6;
 
 function Map() {
-  const [mapObjects, setMapObjects] = useState([]);
+  const [mapObjects, setMapObjects] = useState<MapObject[]>([]);
 
   useEffect(() => {
     fetch('/map')
-      .then(res => res.json())
+      .then<MapObject[]>(res => res.json())
       .then(data => setMapObjects(data))
       .catch(console.error);
   }, []);
@@ -25,7 +37,7 @@ function Map() {
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
       />
       {mapObjects.map(obj => (
-        <Marker key={obj.id} position={[obj.latitude, obj.longitude]}>
+        <Marker key={obj.id} position={[obj.latitude, obj.longitude] as [number, number]}>
           <Popup>
             <strong>{obj.name}</strong>
             {obj.openingHours && <div>Öffnungszeiten: {obj.openingHours}</div>}
