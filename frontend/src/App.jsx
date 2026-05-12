@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import {useState} from 'react';
 import Map from './Map';
 import './index.css';
+import {Profile} from "./Profile";
 
 const SCORE = 0;
 
@@ -36,6 +37,7 @@ function App() {
     <>
       <Header pageName={pageName} onClickProfile={goToProfile} />
       {path !== '/profile' && <Map />}
+      {path === '/profile' && <Profile />}
     </>
   );
 }
