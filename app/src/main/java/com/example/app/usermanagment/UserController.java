@@ -8,9 +8,7 @@ import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Einfacher REST-Controller, der den UserManagement-Service exponiert.
- */
+
 @RestController
 @RequestMapping("/api/users")
 public class UserController {

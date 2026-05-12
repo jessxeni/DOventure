@@ -9,9 +9,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * UserManagement-Service mit JPA-Persistierung.
- */
+
 @Service
 public class UserManagement {
 	private final UserRepository userRepository;
