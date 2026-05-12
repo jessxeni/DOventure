@@ -1,4 +1,4 @@
-package com.example.app.usermanagment;
+package com.example.app.user;
 
 import org.springframework.stereotype.Service;
 

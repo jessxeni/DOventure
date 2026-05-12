@@ -2,6 +2,7 @@ package com.example.app;
 
 import com.example.app.map.BuildingType;
 import com.example.app.map.objects.*;
+import com.example.app.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
@@ -9,10 +10,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.context.annotation.Bean;
-import org.springframework.boot.CommandLineRunner;
-import com.example.app.usermanagment.UserRepository;
-import com.example.app.usermanagment.User;
+import com.example.app.user.User;
 import java.time.Instant;
 // UUID not needed for seeding; let JPA generate the id
 
@@ -39,7 +37,7 @@ public class App {
     }
 
     @Bean
-    CommandLineRunner seed(UserRepository userRepository) {
+    CommandLineRunner seedUser(UserRepository userRepository) {
         return args -> {
             try {
                 if (userRepository.findByUsername("jdoe").isEmpty()) {
