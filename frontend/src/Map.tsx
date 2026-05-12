@@ -13,8 +13,8 @@ interface MapObject {
   isAchievement: boolean;
 }
 
-const MAP_CENTER: [number, number] = [51.1, 10.4];
-const MAP_ZOOM = 6;
+const MAP_CENTER: [number, number] = [51.5140256031405, 7.463006133242843];
+const MAP_ZOOM = 13;
 
 function Map() {
   const [mapObjects, setMapObjects] = useState<MapObject[]>([]);
