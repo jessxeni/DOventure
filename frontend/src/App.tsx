@@ -4,16 +4,21 @@ import './index.css';
 
 const SCORE = 0;
 
-const routes = {
+const routes: Record<string, string> = {
   '/': 'Karte',
   '/profile': 'Profil',
 };
 
-function getPath() {
+function getPath(): string {
   return window.location.pathname === '/profile' ? '/profile' : '/';
 }
 
-function Header({ pageName, onClickProfile }) {
+interface HeaderProps {
+  pageName: string;
+  onClickProfile: () => void;
+}
+
+function Header({ pageName, onClickProfile }: HeaderProps) {
   return (
     <header>
       <strong>{pageName}</strong>
@@ -24,7 +29,7 @@ function Header({ pageName, onClickProfile }) {
 }
 
 function App() {
-  const [path, setPath] = useState(getPath);
+  const [path, setPath] = useState<string>(getPath);
   const pageName = routes[path];
 
   const goToProfile = () => {
