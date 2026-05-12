@@ -1,50 +1,38 @@
-import {useState} from 'react';
+import { BrowserRouter, Routes, Route, Link, useLocation, useNavigate } from "react-router-dom";
 import Map from './Map';
 import './index.css';
 import {Profile} from "./Profile";
 
 const SCORE = 0;
 
-const routes: Record<string, string> = {
-  '/': 'Karte',
-  '/profile': 'Profil',
-};
-
-function getPath(): string {
-  return window.location.pathname === '/profile' ? '/profile' : '/';
-}
-
-interface HeaderProps {
-  pageName: string;
-  onClickProfile: () => void;
-}
-
-function Header({ pageName, onClickProfile }: HeaderProps) {
-  return (
-    <header>
-      <strong>{pageName}</strong>
-      <span>Score: {SCORE}</span>
-      <button type="button" onClick={onClickProfile}>Profil</button>
-    </header>
-  );
+function Header () {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const pageName = location.pathname === '/' ? 'Karte' : 'Profil';
+    return (
+        <header>
+            <strong>{pageName}</strong>
+            <nav>
+                <Link to='/'>Karte</Link>
+                <Link to='profile'>Profil</Link>
+            </nav>
+            <span>Score: {SCORE}</span>
+            <button type="button" onClick={() => navigate('/profile')}>Profil</button>
+        </header>
+    );
 }
 
 function App() {
-  const [path, setPath] = useState<string>(getPath);
-  const pageName = routes[path];
+    return (
+        <BrowserRouter>
+            <Header/>
 
-  const goToProfile = () => {
-    window.history.pushState({}, '', '/profile');
-    setPath('/profile');
-  };
-
-  return (
-    <>
-      <Header pageName={pageName} onClickProfile={goToProfile} />
-      {path !== '/profile' && <Map />}
-      {path === '/profile' && <Profile />}
-    </>
-  );
+            <Routes>
+                <Route path="/" element={<Map />} />
+                <Route path="/profile" element={<Profile />} />
+            </Routes>
+        </BrowserRouter>
+    );
 }
 
 export default App;
