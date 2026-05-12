@@ -18,14 +18,7 @@ public class UserManagement {
 		this.userRepository = userRepository;
 	}
 
-	@EventListener(ApplicationReadyEvent.class)
-	void initSampleData() {
-		// Beispielbenutzer anlegen, falls noch keine Daten existieren
-		if (userRepository.count() == 0) {
-			User u = new User(UUID.randomUUID(), "jdoe", "jdoe@example.com", "John", "Doe", Instant.now());
-			userRepository.save(u);
-		}
-	}
+	// Sample data initialization moved to a CommandLineRunner bean in the main application class
 
 	public User createUser(User user) {
 		if (user.getId() == null) {
