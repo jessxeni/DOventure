@@ -10,8 +10,27 @@ interface MapObject {
   longitude: number;
   rating: number | null;
   scorePoints: number;
-  isAchievement: boolean;
+  isAchievement: boolean | null;
+  // OfficialBuilding
+  type?: string | null;
+  // Restaurant
+  menu?: string | null;
+  // Park & Sights
+  description?: string | null;
+  // Park
+  dogsLeashed?: boolean | null;
+  areaSize?: number | null;
+  events?: string[] | null;
 }
+
+const BUILDING_TYPE_LABELS: Record<string, string> = {
+  TRAIN_STATION: 'Bahnhof',
+  OFFICE: 'Büro',
+  EDUCATIONAL_INSTITUTION: 'Bildungseinrichtung',
+  MUSEUM: 'Museum',
+  HOSPITAL: 'Krankenhaus',
+  LIBRARY: 'Bibliothek',
+};
 
 const MAP_CENTER: [number, number] = [51.1, 10.4];
 const MAP_ZOOM = 6;
@@ -40,9 +59,30 @@ function Map() {
         <Marker key={obj.id} position={[obj.latitude, obj.longitude] as [number, number]}>
           <Popup>
             <strong>{obj.name}</strong>
+            {obj.isAchievement && <div>Achievement</div>}
+            {obj.type && <div>Typ: {BUILDING_TYPE_LABELS[obj.type] ?? obj.type}</div>}
+            {obj.description && <div>{obj.description}</div>}
             {obj.openingHours && <div>Öffnungszeiten: {obj.openingHours}</div>}
-            {obj.rating != null && <div>Bewertung: {obj.rating}</div>}
-            {obj.link && <div><a href={obj.link} target="_blank" rel="noopener noreferrer">Mehr Info</a></div>}
+            {obj.rating != null && <div>Bewertung: {obj.rating} / 5</div>}
+            {obj.scorePoints > 0 && <div>Punkte: {obj.scorePoints}</div>}
+            {obj.menu && <div>Menü: {obj.menu}</div>}
+            {obj.dogsLeashed != null && (
+              <div>Hunde: {obj.dogsLeashed ? 'Leinenpflicht' : 'Frei laufen erlaubt'}</div>
+            )}
+            {obj.areaSize != null && <div>Fläche: {obj.areaSize} m²</div>}
+            {obj.events && obj.events.length > 0 && (
+              <div>
+                <div>Veranstaltungen:</div>
+                <ul style={{ margin: 0, paddingLeft: '1.2em' }}>
+                  {obj.events.map((e, i) => <li key={i}>{e}</li>)}
+                </ul>
+              </div>
+            )}
+            {obj.link && (
+              <div>
+                <a href={obj.link} target="_blank" rel="noopener noreferrer">Mehr Info</a>
+              </div>
+            )}
           </Popup>
         </Marker>
       ))}

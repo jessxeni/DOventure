@@ -2,6 +2,7 @@ package com.example.app;
 
 import com.example.app.map.BuildingType;
 import com.example.app.map.objects.*;
+import com.example.app.user.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
@@ -9,6 +10,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
+import com.example.app.user.User;
+import java.time.Instant;
+// UUID not needed for seeding; let JPA generate the id
 
 import java.util.List;
 
@@ -32,6 +36,22 @@ public class App {
         SpringApplication.run(App.class, args);
     }
 
+    @Bean
+    CommandLineRunner seedUser(UserRepository userRepository) {
+        return args -> {
+            try {
+                if (userRepository.findByUsername("jdoe").isEmpty()) {
+                    // let JPA generate the id by passing null
+                    User u = new User(null, "jdoe", "jdoe@example.com", "John", "Doe", Instant.now());
+                    userRepository.save(u);
+                }
+            } catch (Exception ex) {
+                // avoid failing startup/tests due to seeding race/optimistic lock issues
+                System.err.println("Warning: could not seed sample user: " + ex.getMessage());
+            }
+        };
+    }
+
     public record MessageResponse(String message) {
     }
 
@@ -53,8 +73,8 @@ public class App {
             rathaus.setName("Dortmunder Rathaus");
             rathaus.setOpeningHours("Mo-Fr 8-18");
             rathaus.setLink("https://www.dortmund.de/rathaus/");
-            rathaus.setLatitude(51.5142);
-            rathaus.setLongitude(7.4653);
+            rathaus.setLatitude(51.511440085429626);
+            rathaus.setLongitude(7.465622580430636);
             rathaus.setRating(4.5);
             rathaus.setScorePoints(100);
             rathaus.setIsAchievement(true);
@@ -64,8 +84,8 @@ public class App {
             westfalenpark.setName("Westfalenpark");
             westfalenpark.setOpeningHours("Mo-Su 6-22");
             westfalenpark.setLink("https://www.dortmund.de/westfalenpark/");
-            westfalenpark.setLatitude(51.4908);
-            westfalenpark.setLongitude(7.4542);
+            westfalenpark.setLatitude(51.49562483372729);
+            westfalenpark.setLongitude(7.478634105894857);
             westfalenpark.setRating(4.7);
             westfalenpark.setScorePoints(300);
             westfalenpark.setIsAchievement(true);
@@ -78,8 +98,8 @@ public class App {
             rombergpark.setName("Rombergpark");
             rombergpark.setOpeningHours("Mo-Su 6-22");
             rombergpark.setLink("https://www.dortmund.de/rombergpark/");
-            rombergpark.setLatitude(51.5167);
-            rombergpark.setLongitude(7.4667);
+            rombergpark.setLatitude(51.478077685195146);
+            rombergpark.setLongitude(7.466094330601357);
             rombergpark.setRating(4.6);
             rombergpark.setScorePoints(150);
             rombergpark.setIsAchievement(true);
@@ -92,19 +112,19 @@ public class App {
             dortmunderU.setName("Dortmunder U");
             dortmunderU.setOpeningHours("Mo-Su 10-22");
             dortmunderU.setLink("https://www.dortmunder-u.de/");
-            dortmunderU.setLatitude(51.5145);
-            dortmunderU.setLongitude(7.4650);
+            dortmunderU.setLatitude(51.5150117418132);
+            dortmunderU.setLongitude(7.453323565969173);
             dortmunderU.setRating(4.3);
             dortmunderU.setScorePoints(250);
             dortmunderU.setIsAchievement(true);
             dortmunderU.setMenu("");
             restaurantRepository.save(dortmunderU);
             var uerige = new Restaurant();
-            uerige.setName("Brauerei Zum Uerige");
+            uerige.setName("Gyros & More");
             uerige.setOpeningHours("Mo-Su 11-23");
             uerige.setLink("https://www.uerige.de/");
-            uerige.setLatitude(51.5150);
-            uerige.setLongitude(7.4655);
+            uerige.setLatitude(51.51300620926022);
+            uerige.setLongitude(7.45935380952852);
             uerige.setRating(4.4);
             uerige.setScorePoints(300);
             uerige.setIsAchievement(true);
@@ -114,8 +134,8 @@ public class App {
             reinoldikirche.setName("Reinoldikirche");
             reinoldikirche.setOpeningHours("Mo-Su 9-18");
             reinoldikirche.setLink("https://www.dortmund.de/reinoldikirche/");
-            reinoldikirche.setLatitude(51.5155);
-            reinoldikirche.setLongitude(7.4658);
+            reinoldikirche.setLatitude(51.514688917542);
+            reinoldikirche.setLongitude(7.46715045270912);
             reinoldikirche.setRating(4.2);
             reinoldikirche.setScorePoints(120);
             reinoldikirche.setIsAchievement(true);
@@ -125,8 +145,8 @@ public class App {
             florianturm.setName("Florianturm");
             florianturm.setOpeningHours("Mo-Su 10-20");
             florianturm.setLink("https://www.dortmund.de/florianturm/");
-            florianturm.setLatitude(51.4900);
-            florianturm.setLongitude(7.4545);
+            florianturm.setLatitude(51.49663322673436);
+            florianturm.setLongitude(7.47651856118577);
             florianturm.setRating(4.5);
             florianturm.setScorePoints(180);
             florianturm.setIsAchievement(true);
