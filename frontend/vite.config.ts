@@ -13,6 +13,9 @@ export default defineConfig({
     })
   ],
   server: {
-    port: 3000, // gewünschter Port
+    port: 3000,
+    proxy: {
+      '/map': 'http://localhost:8080',
+    },
   },
 })
