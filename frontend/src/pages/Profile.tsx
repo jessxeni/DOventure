@@ -1,12 +1,12 @@
-import Cookies from "js-cookie";
+import {getUsername} from '../utils/auth';
 
-export const Profile = () => {
-    const username = Cookies.get("username");
+export function Profile() {
+    const username = getUsername();
 
     return (
         <>
-        <div>Username: {username}</div>
-        <div>Password: </div>
+            <div>Username: {username ?? 'Nicht angemeldet'}</div>
+            <div>Password:</div>
         </>
     );
 }
