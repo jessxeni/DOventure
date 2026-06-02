@@ -61,7 +61,7 @@ public class App {
             var bahnhof = new OfficialBuilding();
             bahnhof.setName("Dortmund Hauptbahnhof");
             bahnhof.setOpeningHours("Mo-Su 0-24");
-            bahnhof.setLink("https://www.bahnhof.de/bahnhof-de/bahnhof/Dortmund-1028728");
+            bahnhof.setLink("https://www.bahnhof.de/dortmund-hbf");
             bahnhof.setLatitude(51.5177);
             bahnhof.setLongitude(7.4594);
             bahnhof.setRating(4.0);
@@ -83,7 +83,7 @@ public class App {
             var westfalenpark = new Park();
             westfalenpark.setName("Westfalenpark");
             westfalenpark.setOpeningHours("Mo-Su 6-22");
-            westfalenpark.setLink("https://www.dortmund.de/westfalenpark/");
+            westfalenpark.setLink("https://www.dortmund.de/themen/freizeit-und-kultur/parks-seen-und-zoo/westfalenpark/");
             westfalenpark.setLatitude(51.49562483372729);
             westfalenpark.setLongitude(7.478634105894857);
             westfalenpark.setRating(4.7);
@@ -97,7 +97,7 @@ public class App {
             var rombergpark = new Park();
             rombergpark.setName("Rombergpark");
             rombergpark.setOpeningHours("Mo-Su 6-22");
-            rombergpark.setLink("https://www.dortmund.de/rombergpark/");
+            rombergpark.setLink("https://www.dortmund.de/themen/freizeit-und-kultur/parks-seen-und-zoo/botanischer-garten-rombergpark/");
             rombergpark.setLatitude(51.478077685195146);
             rombergpark.setLongitude(7.466094330601357);
             rombergpark.setRating(4.6);
@@ -111,7 +111,7 @@ public class App {
             var dortmunderU = new Restaurant();
             dortmunderU.setName("Dortmunder U");
             dortmunderU.setOpeningHours("Mo-Su 10-22");
-            dortmunderU.setLink("https://www.dortmunder-u.de/");
+            dortmunderU.setLink("https://dortmunder-u.de/");
             dortmunderU.setLatitude(51.5150117418132);
             dortmunderU.setLongitude(7.453323565969173);
             dortmunderU.setRating(4.3);
@@ -122,7 +122,7 @@ public class App {
             var uerige = new Restaurant();
             uerige.setName("Gyros & More");
             uerige.setOpeningHours("Mo-Su 11-23");
-            uerige.setLink("https://www.uerige.de/");
+            uerige.setLink("https://www.thiergalerie.de/gastronomie/gyros-more/");
             uerige.setLatitude(51.51300620926022);
             uerige.setLongitude(7.45935380952852);
             uerige.setRating(4.4);
@@ -133,7 +133,7 @@ public class App {
             var reinoldikirche = new Sights();
             reinoldikirche.setName("Reinoldikirche");
             reinoldikirche.setOpeningHours("Mo-Su 9-18");
-            reinoldikirche.setLink("https://www.dortmund.de/reinoldikirche/");
+            reinoldikirche.setLink("https://www.sanktreinoldi.de/start");
             reinoldikirche.setLatitude(51.514688917542);
             reinoldikirche.setLongitude(7.46715045270912);
             reinoldikirche.setRating(4.2);
@@ -144,7 +144,7 @@ public class App {
             var florianturm = new Sights();
             florianturm.setName("Florianturm");
             florianturm.setOpeningHours("Mo-Su 10-20");
-            florianturm.setLink("https://www.dortmund.de/florianturm/");
+            florianturm.setLink("https://www.dortmund.de/themen/freizeit-und-kultur/parks-seen-und-zoo/westfalenpark/der-park/florianturm/");
             florianturm.setLatitude(51.49663322673436);
             florianturm.setLongitude(7.47651856118577);
             florianturm.setRating(4.5);
