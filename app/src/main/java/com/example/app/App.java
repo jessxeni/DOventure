@@ -95,8 +95,8 @@ public class App {
             westfalenpark.setDescription("");
             westfalenpark.setImageUrl("https://upload.wikimedia.org/wikipedia/commons/3/33/Westfalenpark_Dortmund%2C_Teich_am_Eingang.jpg");
             westfalenpark.setDogsLeashed(false);
-            westfalenpark.setAreaSize(0.0);
-            westfalenpark.setEvents(List.of());
+            westfalenpark.setAreaSize(700000.0);
+            westfalenpark.setEvents(List.of("Schaustelle Baustelle I","Dortmunder Kaspertheater", "Flo(h)rian Trödelmarkt"));
             parkRepository.save(westfalenpark);
             var rombergpark = new Park();
             rombergpark.setName("Rombergpark");
@@ -110,8 +110,8 @@ public class App {
             rombergpark.setDescription("");
             rombergpark.setImageUrl("https://www.dortmund.de/dortmund/projekte/dortmund-erleben/botanischer-garten-rombergpark/bilder/homepage-standard-bilder/stoffregenallee_01_bgr_w632h576.webp");
             rombergpark.setDogsLeashed(false);
-            rombergpark.setAreaSize(0.0);
-            rombergpark.setEvents(List.of());
+            rombergpark.setAreaSize(680000.0);
+            rombergpark.setEvents(List.of("Festgottesdienst zu Fronleichnam"));
             parkRepository.save(rombergpark);
             var dortmunderU = new Restaurant();
             dortmunderU.setName("Dortmunder U");
