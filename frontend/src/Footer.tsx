@@ -5,7 +5,6 @@ interface FooterProps {
 export function Footer({ onNavigate }: FooterProps) {
   const handleClick = (path: string) => (e: React.MouseEvent) => {
     e.preventDefault();
-    window.history.pushState({}, '', path);
     onNavigate(path);
   };
 

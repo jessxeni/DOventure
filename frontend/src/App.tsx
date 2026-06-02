@@ -22,13 +22,17 @@ function getPath(): string {
 
 interface HeaderProps {
   pageName: string;
+  onClickHome: () => void;
   onClickProfile: () => void;
 }
 
-function Header({ pageName, onClickProfile }: HeaderProps) {
+function Header({ pageName, onClickHome, onClickProfile }: HeaderProps) {
   return (
     <header>
-      <strong>{pageName}</strong>
+      <button type="button" onClick={onClickHome} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, font: 'inherit' }}>
+        <strong style={{color: "blue", textDecoration: "underline"}}>DOventure</strong>
+      </button>
+      <span>{pageName}</span>
       <span>Score: {SCORE}</span>
       <button type="button" onClick={onClickProfile}>Profil</button>
     </header>
@@ -39,17 +43,15 @@ function App() {
   const [path, setPath] = useState<string>(getPath);
   const pageName = routes[path] ?? 'DOventure';
 
-  const navigate = (to: string) => setPath(to);
-
-  const goToProfile = () => {
-    window.history.pushState({}, '', '/profile');
-    setPath('/profile');
+  const navigate = (to: string) => {
+    window.history.pushState({}, '', to);
+    setPath(to);
   };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-      <Header pageName={pageName} onClickProfile={goToProfile} />
-      <div style={{ flex: 1 }}>
+      <Header pageName={pageName} onClickHome={() => navigate('/')} onClickProfile={() => navigate('/profile')} />
+      <div style={{ flex: 1, display: 'flex', minHeight: 0 }}>
         {path === '/'           && <Map />}
         {path === '/profile'    && <Profile />}
         {path === '/impressum'  && <Impressum />}
