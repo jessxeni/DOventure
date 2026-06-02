@@ -25,4 +25,5 @@ public class Sights implements MapObjectInterface {
   int scorePoints;
   Boolean isAchievement;
   String description;
+  String imageUrl;
 }

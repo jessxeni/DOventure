@@ -68,6 +68,7 @@ public class App {
             bahnhof.setScorePoints(200);
             bahnhof.setIsAchievement(true);
             bahnhof.setType(BuildingType.TRAIN_STATION);
+            bahnhof.setImageUrl("https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Dortmund_-_Hauptbahnhof_01_ies.jpg/320px-Dortmund_-_Hauptbahnhof_01_ies.jpg");
             officialBuildingRepository.save(bahnhof);
             var rathaus = new OfficialBuilding();
             rathaus.setName("Dortmunder Rathaus");
@@ -79,6 +80,7 @@ public class App {
             rathaus.setScorePoints(100);
             rathaus.setIsAchievement(true);
             rathaus.setType(BuildingType.OFFICE);
+            rathaus.setImageUrl("https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Dortmund_-_Rathaus_01_ies.jpg/320px-Dortmund_-_Rathaus_01_ies.jpg");
             officialBuildingRepository.save(rathaus);
             var westfalenpark = new Park();
             westfalenpark.setName("Westfalenpark");
@@ -90,6 +92,7 @@ public class App {
             westfalenpark.setScorePoints(300);
             westfalenpark.setIsAchievement(true);
             westfalenpark.setDescription("");
+            westfalenpark.setImageUrl("https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Westfalenpark_Dortmund.jpg/320px-Westfalenpark_Dortmund.jpg");
             westfalenpark.setDogsLeashed(false);
             westfalenpark.setAreaSize(0.0);
             westfalenpark.setEvents(List.of());
@@ -104,6 +107,7 @@ public class App {
             rombergpark.setScorePoints(150);
             rombergpark.setIsAchievement(true);
             rombergpark.setDescription("");
+            rombergpark.setImageUrl("https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Rombergpark_Dortmund_Haupteingang.jpg/320px-Rombergpark_Dortmund_Haupteingang.jpg");
             rombergpark.setDogsLeashed(false);
             rombergpark.setAreaSize(0.0);
             rombergpark.setEvents(List.of());
@@ -118,6 +122,7 @@ public class App {
             dortmunderU.setScorePoints(250);
             dortmunderU.setIsAchievement(true);
             dortmunderU.setMenu("");
+            dortmunderU.setImageUrl("https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Dortmund_-_Dortmunder_U_01_ies.jpg/320px-Dortmund_-_Dortmunder_U_01_ies.jpg");
             restaurantRepository.save(dortmunderU);
             var uerige = new Restaurant();
             uerige.setName("Gyros & More");
@@ -140,6 +145,7 @@ public class App {
             reinoldikirche.setScorePoints(120);
             reinoldikirche.setIsAchievement(true);
             reinoldikirche.setDescription("");
+            reinoldikirche.setImageUrl("https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Dortmund_-_Reinoldikirche_01_ies.jpg/320px-Dortmund_-_Reinoldikirche_01_ies.jpg");
             sightsRepository.save(reinoldikirche);
             var florianturm = new Sights();
             florianturm.setName("Florianturm");
@@ -151,6 +157,7 @@ public class App {
             florianturm.setScorePoints(180);
             florianturm.setIsAchievement(true);
             florianturm.setDescription("");
+            florianturm.setImageUrl("https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Florianturm.jpg/240px-Florianturm.jpg");
             sightsRepository.save(florianturm);
         };
     }

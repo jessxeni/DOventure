@@ -21,6 +21,7 @@ interface MapObject {
   dogsLeashed?: boolean | null;
   areaSize?: number | null;
   events?: string[] | null;
+  imageUrl?: string | null;
 }
 
 const BUILDING_TYPE_LABELS: Record<string, string> = {
@@ -58,6 +59,13 @@ function Map() {
       {mapObjects.map(obj => (
         <Marker key={obj.id} position={[obj.latitude, obj.longitude] as [number, number]}>
           <Popup>
+            {obj.imageUrl && (
+              <img
+                src={obj.imageUrl}
+                alt={obj.name}
+                style={{ width: '100%', maxWidth: '200px', height: '120px', objectFit: 'cover', borderRadius: '4px', marginBottom: '6px', display: 'block' }}
+              />
+            )}
             <strong>{obj.name}</strong>
             {obj.isAchievement && <div>Achievement</div>}
             {obj.type && <div>Typ: {BUILDING_TYPE_LABELS[obj.type] ?? obj.type}</div>}
@@ -80,7 +88,7 @@ function Map() {
             )}
             {obj.link && (
                 <div>
-                  <a href={obj.link} target="_blank" rel="noopener noreferrer">Mehr Info</a>
+                  <a href={obj.link} target="_blank" rel="noopener noreferrer">Zur Website</a>
                 </div>
             )}
           </Popup>

@@ -27,6 +27,7 @@ public class Park implements MapObjectInterface {
   int scorePoints;
   Boolean isAchievement;
   String description;
+  String imageUrl;
   Boolean dogsLeashed;
   Double areaSize;
   List<String> events;
