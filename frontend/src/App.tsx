@@ -90,10 +90,10 @@ function AppFooter() {
 function App() {
     return (
         <BrowserRouter>
-            <div style={{display: 'flex', flexDirection: 'column', minHeight: '100vh'}}>
+            <div style={{display: 'flex', flexDirection: 'column', height: '100vh'}}>
                 <Header/>
 
-                <div style={{flex: 1}}>
+                <div style={{flex: 1, display: 'flex', minHeight: 0}}>
                     <Routes>
                         <Route path='/login' element={
                             <RedirectIfAuthenticated>
