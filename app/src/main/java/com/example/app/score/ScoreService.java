@@ -11,7 +11,7 @@ import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-public class ScoreService {
+public class ScoreService implements LocationVisitObserver {
     private final UserRepository userRepository;
     private final UserVisitRepository userVisitRepository;
 
@@ -41,5 +41,10 @@ public class ScoreService {
         return userRepository.findById(userId)
                 .map(User::getTotalScore)
                 .orElse(0);
+    }
+
+    @Override
+    public void onLocationVisited(LocationVisitEvent event) {
+        addScoreToUser(event.user(), event.mapObjectId(), event.mapObjectType(), event.points());
     }
 }
