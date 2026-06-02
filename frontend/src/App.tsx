@@ -8,9 +8,9 @@ import {
     useNavigate,
 } from 'react-router-dom';
 import './index.css';
-import {Datenschutz} from './Datenschutz';
-import {Footer} from './Footer';
-import {Impressum} from './Impressum';
+import {Footer} from './components/Footer';
+import {Datenschutz} from './pages/Datenschutz';
+import {Impressum} from './pages/Impressum';
 import LoginPage from './pages/LoginPage';
 import Map from './pages/Map';
 import {Profile} from './pages/Profile';

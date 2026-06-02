@@ -1,7 +1,7 @@
 import {FormEvent, useState} from 'react';
 import {Navigate, useLocation, useNavigate} from 'react-router-dom';
 import {isAuthenticated, login} from '../utils/auth';
-import './login.css';
+import './LoginPage.css';
 
 type LocationState = {
     from?: {
