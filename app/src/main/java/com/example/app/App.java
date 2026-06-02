@@ -8,6 +8,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.example.app.user.User;
@@ -41,8 +42,8 @@ public class App {
         return args -> {
             try {
                 if (userRepository.findByUsername("jdoe").isEmpty()) {
-                    // let JPA generate the id by passing null
-                    User u = new User(null, "jdoe", "jdoe@example.com", "John", "Doe", Instant.now(), 0);
+                    BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+                    User u = new User(null, "jdoe", "jdoe@example.com", "John", "Doe", Instant.now(), 0, passwordEncoder.encode("password"));
                     userRepository.save(u);
                 }
             } catch (Exception ex) {
@@ -68,7 +69,7 @@ public class App {
             bahnhof.setScorePoints(200);
             bahnhof.setIsAchievement(true);
             bahnhof.setType(BuildingType.TRAIN_STATION);
-            bahnhof.setImageUrl("https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Dortmund_-_Hauptbahnhof_01_ies.jpg/320px-Dortmund_-_Hauptbahnhof_01_ies.jpg");
+            bahnhof.setImageUrl("https://www.bahnhof.de/cms/images/10a75674-2c5f-4624-bec7-135d3c7affeb");
             officialBuildingRepository.save(bahnhof);
             var rathaus = new OfficialBuilding();
             rathaus.setName("Dortmunder Rathaus");
@@ -80,7 +81,7 @@ public class App {
             rathaus.setScorePoints(100);
             rathaus.setIsAchievement(true);
             rathaus.setType(BuildingType.OFFICE);
-            rathaus.setImageUrl("https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Dortmund_-_Rathaus_01_ies.jpg/320px-Dortmund_-_Rathaus_01_ies.jpg");
+            rathaus.setImageUrl("https://upload.wikimedia.org/wikipedia/commons/7/70/Dortmund_Rathaus_IMGP6046.jpg");
             officialBuildingRepository.save(rathaus);
             var westfalenpark = new Park();
             westfalenpark.setName("Westfalenpark");
@@ -92,10 +93,10 @@ public class App {
             westfalenpark.setScorePoints(300);
             westfalenpark.setIsAchievement(true);
             westfalenpark.setDescription("");
-            westfalenpark.setImageUrl("https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Westfalenpark_Dortmund.jpg/320px-Westfalenpark_Dortmund.jpg");
+            westfalenpark.setImageUrl("https://upload.wikimedia.org/wikipedia/commons/3/33/Westfalenpark_Dortmund%2C_Teich_am_Eingang.jpg");
             westfalenpark.setDogsLeashed(false);
-            westfalenpark.setAreaSize(0.0);
-            westfalenpark.setEvents(List.of());
+            westfalenpark.setAreaSize(700000.0);
+            westfalenpark.setEvents(List.of("Schaustelle Baustelle I","Dortmunder Kaspertheater", "Flo(h)rian Trödelmarkt"));
             parkRepository.save(westfalenpark);
             var rombergpark = new Park();
             rombergpark.setName("Rombergpark");
@@ -107,10 +108,10 @@ public class App {
             rombergpark.setScorePoints(150);
             rombergpark.setIsAchievement(true);
             rombergpark.setDescription("");
-            rombergpark.setImageUrl("https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Rombergpark_Dortmund_Haupteingang.jpg/320px-Rombergpark_Dortmund_Haupteingang.jpg");
+            rombergpark.setImageUrl("https://www.dortmund.de/dortmund/projekte/dortmund-erleben/botanischer-garten-rombergpark/bilder/homepage-standard-bilder/stoffregenallee_01_bgr_w632h576.webp");
             rombergpark.setDogsLeashed(false);
-            rombergpark.setAreaSize(0.0);
-            rombergpark.setEvents(List.of());
+            rombergpark.setAreaSize(680000.0);
+            rombergpark.setEvents(List.of("Festgottesdienst zu Fronleichnam"));
             parkRepository.save(rombergpark);
             var dortmunderU = new Restaurant();
             dortmunderU.setName("Dortmunder U");
@@ -122,7 +123,7 @@ public class App {
             dortmunderU.setScorePoints(250);
             dortmunderU.setIsAchievement(true);
             dortmunderU.setMenu("");
-            dortmunderU.setImageUrl("https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Dortmund_-_Dortmunder_U_01_ies.jpg/320px-Dortmund_-_Dortmunder_U_01_ies.jpg");
+            dortmunderU.setImageUrl("https://dortmunder-u.de/wp-content/uploads/2022/05/Dortmunder-U-Allgemein-4.jpg");
             restaurantRepository.save(dortmunderU);
             var uerige = new Restaurant();
             uerige.setName("Gyros & More");
@@ -145,7 +146,7 @@ public class App {
             reinoldikirche.setScorePoints(120);
             reinoldikirche.setIsAchievement(true);
             reinoldikirche.setDescription("");
-            reinoldikirche.setImageUrl("https://upload.wikimedia.org/wikipedia/commons/thumb/1/1c/Dortmund_-_Reinoldikirche_01_ies.jpg/320px-Dortmund_-_Reinoldikirche_01_ies.jpg");
+            reinoldikirche.setImageUrl("https://www.sanktreinoldi.de/fileadmin/_processed_/a/b/csm_bauwerk_01_L_b4bb72109a.jpg");
             sightsRepository.save(reinoldikirche);
             var florianturm = new Sights();
             florianturm.setName("Florianturm");
@@ -157,7 +158,7 @@ public class App {
             florianturm.setScorePoints(180);
             florianturm.setIsAchievement(true);
             florianturm.setDescription("");
-            florianturm.setImageUrl("https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Florianturm.jpg/240px-Florianturm.jpg");
+            florianturm.setImageUrl("https://www.dortmund.de/dortmund/projekte/dortmund-erleben/westfalenpark/bilder/der-park/florianturm-westfalenpark-dortmund-skyline_w632h576.webp");
             sightsRepository.save(florianturm);
         };
     }

@@ -75,7 +75,7 @@ function Map() {
   }, []);
 
   return (
-    <div style={{ position: 'relative', width: '50vw', height: '50vh' }}>
+    <div style={{ position: 'relative', flex: 1, minWidth: 0, minHeight: 0 }}>
       <MapContainer
         center={MAP_CENTER}
         zoom={MAP_ZOOM}

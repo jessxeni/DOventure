@@ -1,7 +1,10 @@
 import {useState} from 'react';
 import Map from './Map';
 import './index.css';
-import {Profile} from "./Profile";
+import { Profile } from './Profile';
+import { Impressum } from './Impressum';
+import { Datenschutz } from './Datenschutz';
+import { Footer } from './Footer';
 import {Scoreboard} from "./Scoreboard";
 
 const SCORE = 0;
@@ -9,26 +12,30 @@ const SCORE = 0;
 const routes: Record<string, string> = {
   '/': 'Karte',
   '/profile': 'Profil',
+  '/impressum': 'Impressum',
+  '/datenschutz': 'Datenschutz',
   '/scoreboard': 'Bestenliste',
 };
 
 function getPath(): string {
-  const pathname = window.location.pathname;
-  if (pathname === '/profile') return '/profile';
-  if (pathname === '/scoreboard') return '/scoreboard';
-  return '/';
+  const p = window.location.pathname;
+  return routes[p] ? p : '/';
 }
 
 interface HeaderProps {
   pageName: string;
+  onClickHome: () => void;
   onClickProfile: () => void;
   onClickScoreboard: () => void;
 }
 
-function Header({ pageName, onClickProfile, onClickScoreboard }: HeaderProps) {
+function Header({ pageName, onClickHome, onClickProfile, onClickScoreboard }: HeaderProps) {
   return (
     <header>
-      <strong>{pageName}</strong>
+      <button type="button" onClick={onClickHome} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, font: 'inherit' }}>
+        <strong style={{color: "blue", textDecoration: "underline"}}>DOventure</strong>
+      </button>
+      <span>{pageName}</span>
       <span>Score: {SCORE}</span>
       <button type="button" onClick={onClickScoreboard}>🏆 Bestenliste</button>
       <button type="button" onClick={onClickProfile}>Profil</button>
@@ -51,12 +58,17 @@ function App() {
   };
 
   return (
-    <>
-      <Header pageName={pageName} onClickProfile={goToProfile} onClickScoreboard={goToScoreboard} />
-      {path === '/' && <Map />}
-      {path === '/profile' && <Profile />}
-      {path === '/scoreboard' && <Scoreboard />}
-    </>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+      <Header pageName={pageName} onClickHome={() => navigate('/')} onClickProfile={() => navigate('/profile')} />
+      <div style={{ flex: 1, display: 'flex', minHeight: 0 }}>
+        {path === '/'           && <Map />}
+        {path === '/profile'    && <Profile />}
+        {path === '/impressum'  && <Impressum />}
+        {path === '/datenschutz' && <Datenschutz />}
+          {path === '/scoreboard' && <Scoreboard />}
+      </div>
+      <Footer onNavigate={navigate} />
+    </div>
   );
 }
 
