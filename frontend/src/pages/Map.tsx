@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
+import { authFetch } from '../utils/auth';
 
 interface MapObject {
   id: number;
@@ -68,7 +69,7 @@ function Map() {
   const [mapObjects, setMapObjects] = useState<MapObject[]>([]);
 
   useEffect(() => {
-    fetch('/map')
+    authFetch('/map')
       .then<MapObject[]>(res => res.json())
       .then(data => setMapObjects(data))
       .catch(console.error);

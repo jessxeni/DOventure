@@ -1,17 +1,18 @@
 import Cookies from 'js-cookie';
 
-export interface LoginCredentials {
+export interface LoginRequest {
     username: string;
     password: string;
 }
 
 type LoginResponse = {
     token?: string;
-    jwt?: string;
-    accessToken?: string;
+    userId?: number;
+    username?: string;
+    email?: string;
 };
 
-const LOGIN_ENDPOINT = '/login';
+const LOGIN_ENDPOINT = '/api/users/login';
 const AUTH_TOKEN_COOKIE = 'doventure_jwt';
 const AUTH_USERNAME_COOKIE = 'doventure_username';
 
@@ -47,7 +48,19 @@ export function logout() {
     Cookies.remove(AUTH_USERNAME_COOKIE, cookieOptions);
 }
 
-export async function login(credentials: LoginCredentials): Promise<void> {
+// Fetch mit JWT-Token im Header
+export function authFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+    const token = getAuthToken();
+    const headers = new Headers(init?.headers);
+
+    if (token) {
+        headers.set('Authorization', `Bearer ${token}`);
+    }
+
+    return fetch(input, {...init, headers});
+}
+
+export async function login(credentials: LoginRequest): Promise<void> {
     const username = credentials.username.trim();
 
     if (!username || !credentials.password) {
@@ -67,16 +80,15 @@ export async function login(credentials: LoginCredentials): Promise<void> {
         throw new Error(errorMessage);
     }
 
-    // const data = (await response.json()) as LoginResponse;
-    // TODO parse data from backend
-    const token = "foo";
+    const data = (await response.json()) as LoginResponse;
+    const token = data.token;
 
     if (!token) {
         throw new Error('Login erfolgreich, aber die Antwort enthält kein JWT.');
     }
 
     saveAuthToken(token);
-    saveUsername(username);
+    saveUsername(data.username ?? username);
 }
 
 async function getLoginErrorMessage(response: Response): Promise<string> {
