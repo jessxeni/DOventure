@@ -47,19 +47,19 @@ function App() {
   const [path, setPath] = useState<string>(getPath);
   const pageName = routes[path];
 
-  const goToProfile = () => {
-    window.history.pushState({}, '', '/profile');
-    setPath('/profile');
-  };
-
-  const goToScoreboard = () => {
-    window.history.pushState({}, '', '/scoreboard');
-    setPath('/scoreboard');
+  const navigate = (to: string) => {
+    window.history.pushState({}, '', to);
+    setPath(to);
   };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-      <Header pageName={pageName} onClickHome={() => navigate('/')} onClickProfile={() => navigate('/profile')} />
+      <Header
+        pageName={pageName}
+        onClickHome={() => navigate('/')}
+        onClickProfile={() => navigate('/profile')}
+        onClickScoreboard={() => navigate('/scoreboard')}
+      />
       <div style={{ flex: 1, display: 'flex', minHeight: 0 }}>
         {path === '/'           && <Map />}
         {path === '/profile'    && <Profile />}
