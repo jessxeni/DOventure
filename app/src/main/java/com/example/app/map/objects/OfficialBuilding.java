@@ -26,4 +26,7 @@ public class OfficialBuilding implements MapObjectInterface {
   int scorePoints;
   Boolean isAchievement;
   BuildingType type;
+  String imageUrl;
+
+  public String getCategory() { return "OFFICIAL_BUILDING"; }
 }

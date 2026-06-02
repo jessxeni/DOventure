@@ -1,5 +1,6 @@
 package com.example.app.user;
 
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -10,17 +11,21 @@ import java.util.Optional;
 @Service
 public class UserService {
 	private final UserRepository userRepository;
+	private final BCryptPasswordEncoder passwordEncoder;
 
-
-    public UserService(UserRepository userRepository) {
-        this.userRepository = userRepository;
-    }
+	public UserService(UserRepository userRepository) {
+		this.userRepository = userRepository;
+		this.passwordEncoder = new BCryptPasswordEncoder();
+	}
 
     // Sample data initialization moved to a CommandLineRunner bean in the main application class
 
 	public User createUser(User user) {
 		if (user.getCreatedAt() == null) {
 			user.setCreatedAt(Instant.now());
+		}
+		if (user.getPassword() != null && !user.getPassword().isBlank()) {
+			user.setPassword(passwordEncoder.encode(user.getPassword()));
 		}
 		return userRepository.save(user);
 	}
@@ -43,6 +48,12 @@ public class UserService {
 			// Respect the id coming from the frontend; keep original createdAt if not provided
 			if (update.getCreatedAt() == null) {
 				update.setCreatedAt(existing.getCreatedAt());
+			}
+			// Handle password: only re-hash if a new password is provided
+			if (update.getPassword() == null || update.getPassword().isBlank()) {
+				update.setPassword(existing.getPassword());
+			} else {
+				update.setPassword(passwordEncoder.encode(update.getPassword()));
 			}
 			return userRepository.save(update);
 		});
