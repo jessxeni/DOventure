@@ -49,5 +49,11 @@ public class UserController {
                 ? ResponseEntity.noContent().build()
                 : ResponseEntity.notFound().build();
     }
+
+    @GetMapping("/scoreboard/top10")
+    public ResponseEntity<List<User>> getScoreboard() {
+        List<User> topUsers = userManagement.getTopScores();
+        return ResponseEntity.ok(topUsers);
+    }
 }
 
