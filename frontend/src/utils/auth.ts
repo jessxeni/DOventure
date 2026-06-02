@@ -67,16 +67,9 @@ export async function login(credentials: LoginCredentials): Promise<void> {
         throw new Error(errorMessage);
     }
 
-    const data = (await response.json()) as LoginResponse;
-
-    let token: string | undefined;
-    if (data.token) {
-        token = data.token;
-    } else if (data.jwt) {
-        token = data.jwt;
-    } else if (data.accessToken) {
-        token = data.accessToken;
-    }
+    // const data = (await response.json()) as LoginResponse;
+    // TODO parse data from backend
+    const token = "foo";
 
     if (!token) {
         throw new Error('Login erfolgreich, aber die Antwort enthält kein JWT.');
