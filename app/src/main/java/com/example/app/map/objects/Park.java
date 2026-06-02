@@ -31,4 +31,6 @@ public class Park implements MapObjectInterface {
   Boolean dogsLeashed;
   Double areaSize;
   List<String> events;
+
+  public String getCategory() { return "PARK"; }
 }

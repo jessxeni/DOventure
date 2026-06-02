@@ -26,4 +26,6 @@ public class Restaurant implements MapObjectInterface {
   Boolean isAchievement;
   String menu;
   String imageUrl;
+
+  public String getCategory() { return "RESTAURANT"; }
 }

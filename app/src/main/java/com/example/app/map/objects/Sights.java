@@ -26,4 +26,6 @@ public class Sights implements MapObjectInterface {
   Boolean isAchievement;
   String description;
   String imageUrl;
+
+  public String getCategory() { return "SIGHTS"; }
 }
