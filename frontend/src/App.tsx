@@ -8,6 +8,9 @@ import {
     useNavigate,
 } from 'react-router-dom';
 import './index.css';
+import {Datenschutz} from './Datenschutz';
+import {Footer} from './Footer';
+import {Impressum} from './Impressum';
 import LoginPage from './pages/LoginPage';
 import Map from './pages/Map';
 import {Profile} from './pages/Profile';
@@ -18,6 +21,8 @@ const SCORE = 0;
 
 const PAGE_TITLES: Record<string, string> = {
     '/': 'Karte',
+    '/datenschutz': 'Datenschutz',
+    '/impressum': 'Impressum',
     '/profile': 'Profil',
 };
 
@@ -42,7 +47,7 @@ function Header() {
 
             <nav>
                 <Link to='/'>Karte</Link>
-                <Link to='profile'>Profil</Link>
+                <Link to='/profile'>Profil</Link>
             </nav>
 
             <span>Score: {SCORE}</span>
@@ -76,32 +81,47 @@ function RedirectIfAuthenticated({children}: GuardProps) {
     return children;
 }
 
+function AppFooter() {
+    const navigate = useNavigate();
+
+    return <Footer onNavigate={navigate}/>;
+}
+
 function App() {
     return (
         <BrowserRouter>
-            <Header/>
+            <div style={{display: 'flex', flexDirection: 'column', minHeight: '100vh'}}>
+                <Header/>
 
-            <Routes>
-                <Route path='/login' element={
-                    <RedirectIfAuthenticated>
-                        <LoginPage/>
-                    </RedirectIfAuthenticated>
-                }/>
+                <div style={{flex: 1}}>
+                    <Routes>
+                        <Route path='/login' element={
+                            <RedirectIfAuthenticated>
+                                <LoginPage/>
+                            </RedirectIfAuthenticated>
+                        }/>
 
-                <Route path='/' element={
-                    <RequireAuth>
-                        <Map/>
-                    </RequireAuth>
-                }/>
+                        <Route path='/' element={
+                            <RequireAuth>
+                                <Map/>
+                            </RequireAuth>
+                        }/>
 
-                <Route path='/profile' element={
-                    <RequireAuth>
-                        <Profile/>
-                    </RequireAuth>
-                }/>
+                        <Route path='/profile' element={
+                            <RequireAuth>
+                                <Profile/>
+                            </RequireAuth>
+                        }/>
 
-                <Route path='*' element={<Navigate to='/' replace/>}/>
-            </Routes>
+                        <Route path='/impressum' element={<Impressum/>}/>
+                        <Route path='/datenschutz' element={<Datenschutz/>}/>
+
+                        <Route path='*' element={<Navigate to='/' replace/>}/>
+                    </Routes>
+                </div>
+
+                <AppFooter/>
+            </div>
         </BrowserRouter>
     );
 }
