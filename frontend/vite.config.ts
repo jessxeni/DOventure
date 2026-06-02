@@ -16,6 +16,7 @@ export default defineConfig({
     port: 3000,
     proxy: {
       '/map': 'http://localhost:8080',
+      '/api': 'http://localhost:8080',
     },
   },
 })
