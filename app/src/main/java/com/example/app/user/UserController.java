@@ -63,7 +63,9 @@ public class UserController {
         }
 
         return userManagement.getByUsername(loginRequest.getUsername())
-                .filter(user -> passwordEncoder.matches(loginRequest.getPassword(), user.getPassword()))
+                .filter(user -> user.getPassword() != null
+                        && !user.getPassword().isBlank()
+                        && passwordEncoder.matches(loginRequest.getPassword(), user.getPassword()))
                 .map(user -> {
                     String token = jwtUtil.generateToken(user.getUsername(), user.getId());
                     LoginResponse response = new LoginResponse(token, user.getId(), user.getUsername(), user.getEmail());
