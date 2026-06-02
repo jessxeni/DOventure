@@ -11,7 +11,7 @@ public class SecurityConfig {
     public FilterRegistrationBean<JwtAuthFilter> jwtAuthFilterRegistration(JwtAuthFilter jwtAuthFilter) {
         FilterRegistrationBean<JwtAuthFilter> registration = new FilterRegistrationBean<>();
         registration.setFilter(jwtAuthFilter);
-        registration.addUrlPatterns("/api/*");
+        registration.addUrlPatterns("/api/users/*");
         registration.setOrder(1);
         return registration;
     }
