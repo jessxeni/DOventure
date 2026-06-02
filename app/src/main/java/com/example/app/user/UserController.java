@@ -1,7 +1,9 @@
 package com.example.app.user;
 
+import com.example.app.security.JwtUtil;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -12,9 +14,13 @@ import java.util.List;
 @RequestMapping("/api/users")
 public class UserController {
     private final UserService userManagement;
+    private final BCryptPasswordEncoder passwordEncoder;
+    private final JwtUtil jwtUtil;
 
-    public UserController(UserService userManagement) {
+    public UserController(UserService userManagement, JwtUtil jwtUtil) {
         this.userManagement = userManagement;
+        this.jwtUtil = jwtUtil;
+        this.passwordEncoder = new BCryptPasswordEncoder();
     }
 
     @GetMapping
@@ -50,12 +56,20 @@ public class UserController {
                 : ResponseEntity.notFound().build();
     }
 
-    java web toke jwt
-
-
     @PostMapping("/login")
-    public ResponseEntity<User> login(@RequestBody User user) {
+    public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest loginRequest) {
+        if (loginRequest.getUsername() == null || loginRequest.getPassword() == null) {
+            return ResponseEntity.badRequest().build();
+        }
 
+        return userManagement.getByUsername(loginRequest.getUsername())
+                .filter(user -> passwordEncoder.matches(loginRequest.getPassword(), user.getPassword()))
+                .map(user -> {
+                    String token = jwtUtil.generateToken(user.getUsername(), user.getId());
+                    LoginResponse response = new LoginResponse(token, user.getId(), user.getUsername(), user.getEmail());
+                    return ResponseEntity.ok(response);
+                })
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
     }
 }
 

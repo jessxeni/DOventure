@@ -34,6 +34,10 @@ public class UserService {
 		return userRepository.findById(id);
 	}
 
+	public Optional<User> getByUsername(String username) {
+		return userRepository.findByUsername(username);
+	}
+
 	public List<User> getAllUsers() {
 		return userRepository.findAll();
 	}
