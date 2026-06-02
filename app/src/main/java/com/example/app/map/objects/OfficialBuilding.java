@@ -27,4 +27,6 @@ public class OfficialBuilding implements MapObjectInterface {
   Boolean isAchievement;
   BuildingType type;
   String imageUrl;
+
+  public String getCategory() { return "OFFICIAL_BUILDING"; }
 }
