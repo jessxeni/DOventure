@@ -8,6 +8,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.example.app.user.User;
@@ -41,8 +42,8 @@ public class App {
         return args -> {
             try {
                 if (userRepository.findByUsername("jdoe").isEmpty()) {
-                    // let JPA generate the id by passing null
-                    User u = new User(null, "jdoe", "jdoe@example.com", "John", "Doe", Instant.now(), 0);
+                    BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+                    User u = new User(null, "jdoe", "jdoe@example.com", "John", "Doe", Instant.now(), 0, passwordEncoder.encode("password"));
                     userRepository.save(u);
                 }
             } catch (Exception ex) {
