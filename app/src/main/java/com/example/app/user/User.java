@@ -26,5 +26,5 @@ public class User {
 	private String firstName;
 	private String lastName;
 	private Instant createdAt;
+	private Integer totalScore = 0;  // Neu hinzugefügt
 }
-
