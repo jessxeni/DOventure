@@ -1,0 +1,44 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.java
+      args:
+        MODULE: app
+    ports:
+      - "8080:8080"
+    environment:
+      MQTT_BROKER_URL: tcp://mosquitto:1883
+    depends_on:
+      - mosquitto
+    restart: unless-stopped
+
+  mqtt-subscriber:
+    build:
+      context: .
+      dockerfile: Dockerfile.java
+      args:
+        MODULE: mqtt
+    environment:
+      MQTT_BROKER_URL: tcp://mosquitto:1883
+    depends_on:
+      - mosquitto
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - app
+    restart: unless-stopped
