@@ -49,5 +49,13 @@ public class UserController {
                 ? ResponseEntity.noContent().build()
                 : ResponseEntity.notFound().build();
     }
+
+    java web toke jwt
+
+
+    @PostMapping("/login")
+    public ResponseEntity<User> login(@RequestBody User user) {
+
+    }
 }
 
