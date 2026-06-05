@@ -15,7 +15,7 @@ import LoginPage from './pages/LoginPage';
 import Map from './pages/Map';
 import {Profile} from './pages/Profile';
 import {isAuthenticated, logout} from './utils/auth';
-import {JSX} from 'react';
+import type {JSX} from 'react';
 
 const SCORE = 0;
 

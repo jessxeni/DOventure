@@ -1,4 +1,5 @@
 import Cookies from 'js-cookie';
+import {jwtDecode} from 'jwt-decode';
 
 export interface LoginRequest {
     username: string;
@@ -32,7 +33,15 @@ export function getUsername(): string | undefined {
 
 export function isAuthenticated(): boolean {
     const token = getAuthToken();
-    return token !== undefined && token !== '';
+    if (!token) {
+        return false;
+    }
+    try {
+        const decoded = jwtDecode<{ exp?: number }>(token);
+        return !(typeof decoded.exp === 'number' && Date.now() >= decoded.exp * 1000);
+    } catch {
+        return false;
+    }
 }
 
 function saveAuthToken(token: string) {
