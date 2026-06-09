@@ -4,6 +4,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.annotation.Nonnull;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.stereotype.Component;
 
@@ -19,12 +20,18 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+    protected void doFilterInternal(@Nonnull HttpServletRequest request, @Nonnull HttpServletResponse response, @Nonnull FilterChain filterChain)
             throws ServletException, IOException {
         String requestPath = request.getRequestURI();
 
         // Login-Endpoint ist offen
         if (requestPath.endsWith("/api/users/login")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        // Make the scoreboard endpoint public; all other /api/users endpoints need a token
+        if (requestPath.startsWith("/api/users/scoreboard")) {
             filterChain.doFilter(request, response);
             return;
         }

@@ -73,5 +73,15 @@ public class UserController {
                 })
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
     }
+
+    private record ScoreboardEntry(Long id, String username, Integer totalScore) {}
+
+    @GetMapping("/scoreboard/top10")
+    public ResponseEntity<List<ScoreboardEntry>> getScoreboard() {
+        List<ScoreboardEntry> topUsers = userManagement.getTopScores().stream()
+                .map(u -> new ScoreboardEntry(u.getId(), u.getUsername(), u.getTotalScore() != null ? u.getTotalScore() : 0))
+                .toList();
+        return ResponseEntity.ok(topUsers);
+    }
 }
 

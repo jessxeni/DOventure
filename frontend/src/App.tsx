@@ -1,5 +1,4 @@
-import {
-    BrowserRouter,
+import {BrowserRouter,
     Link,
     Navigate,
     Route,
@@ -16,6 +15,7 @@ import Map from './pages/Map';
 import {Profile} from './pages/Profile';
 import {isAuthenticated, logout} from './utils/auth';
 import type {JSX} from 'react';
+import {Scoreboard} from "./Scoreboard";
 
 const SCORE = 0;
 
@@ -24,6 +24,7 @@ const PAGE_TITLES: Record<string, string> = {
     '/datenschutz': 'Datenschutz',
     '/impressum': 'Impressum',
     '/profile': 'Profil',
+  '/scoreboard': 'Scoreboard',
 };
 
 function Header() {
@@ -48,6 +49,7 @@ function Header() {
             <nav>
                 <Link to='/'>Karte</Link>
                 <Link to='/profile'>Profil</Link>
+                <Link to='/scoreboard' >Scoreboard</Link>
             </nav>
 
             <span>Score: {SCORE}</span>
@@ -115,7 +117,7 @@ function App() {
 
                         <Route path='/impressum' element={<Impressum/>}/>
                         <Route path='/datenschutz' element={<Datenschutz/>}/>
-
+                        <Route path='/scoreboard' element={<Scoreboard/>}/>
                         <Route path='*' element={<Navigate to='/' replace/>}/>
                     </Routes>
                 </div>
