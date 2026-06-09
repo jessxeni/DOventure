@@ -48,7 +48,7 @@ public class App {
                     userRepository.save(u);
                 }
                 //Test User 2
-                if (userRepository.findByUsername("testUser2").isEmpty()) {
+                if (userRepository.findByUsername("test2").isEmpty()) {
                     BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
                     User u = new User(null, "test2", "test2@example.com", "test2", "testName2", Instant.now(), 0, passwordEncoder.encode("test2"));
                     userRepository.save(u);
