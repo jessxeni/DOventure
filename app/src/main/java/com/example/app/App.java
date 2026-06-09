@@ -41,9 +41,23 @@ public class App {
     CommandLineRunner seedUser(UserRepository userRepository) {
         return args -> {
             try {
-                if (userRepository.findByUsername("jdoe").isEmpty()) {
+                //Test User 1
+                if (userRepository.findByUsername("test1").isEmpty()) {
                     BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-                    User u = new User(null, "jdoe", "jdoe@example.com", "John", "Doe", Instant.now(), 0, passwordEncoder.encode("password"));
+                    User u = new User(null, "test1", "test1@example.com", "test", "testName", Instant.now(), 0, passwordEncoder.encode("test1"));
+                    userRepository.save(u);
+                }
+                //Test User 2
+                if (userRepository.findByUsername("testUser2").isEmpty()) {
+                    BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+                    User u = new User(null, "test2", "test2@example.com", "test2", "testName2", Instant.now(), 0, passwordEncoder.encode("test2"));
+                    userRepository.save(u);
+                }
+
+                //Admin, but no extra rights
+                if (userRepository.findByUsername("admin").isEmpty()) {
+                    BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+                    User u = new User(null, "admin", "admin@example.com", "admin", "adminLastName", Instant.now(), 0, passwordEncoder.encode("admin"));
                     userRepository.save(u);
                 }
             } catch (Exception ex) {
