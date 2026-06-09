@@ -44,13 +44,13 @@ public class App {
                 //Test User 1
                 if (userRepository.findByUsername("test1").isEmpty()) {
                     BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-                    User u = new User(null, "test1", "test1@example.com", "test", "testName", Instant.now(), 0, passwordEncoder.encode("test1"));
+                    User u = new User(null, "test1", "test1@example.com", "test", "testName", Instant.now(), 250, passwordEncoder.encode("test1"));
                     userRepository.save(u);
                 }
                 //Test User 2
                 if (userRepository.findByUsername("test2").isEmpty()) {
                     BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-                    User u = new User(null, "test2", "test2@example.com", "test2", "testName2", Instant.now(), 0, passwordEncoder.encode("test2"));
+                    User u = new User(null, "test2", "test2@example.com", "test2", "testName2", Instant.now(), 300, passwordEncoder.encode("test2"));
                     userRepository.save(u);
                 }
             } catch (Exception ex) {
