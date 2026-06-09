@@ -24,7 +24,7 @@ const PAGE_TITLES: Record<string, string> = {
     '/datenschutz': 'Datenschutz',
     '/impressum': 'Impressum',
     '/profile': 'Profil',
-  '/scoreboard': 'Bestenliste',
+  '/scoreboard': 'Scoreboard',
 };
 
 function Header() {
