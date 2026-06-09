@@ -53,13 +53,6 @@ public class App {
                     User u = new User(null, "test2", "test2@example.com", "test2", "testName2", Instant.now(), 0, passwordEncoder.encode("test2"));
                     userRepository.save(u);
                 }
-
-                //Admin, but no extra rights
-                if (userRepository.findByUsername("admin").isEmpty()) {
-                    BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-                    User u = new User(null, "admin", "admin@example.com", "admin", "adminLastName", Instant.now(), 0, passwordEncoder.encode("admin"));
-                    userRepository.save(u);
-                }
             } catch (Exception ex) {
                 // avoid failing startup/tests due to seeding race/optimistic lock issues
                 System.err.println("Warning: could not seed sample user: " + ex.getMessage());
