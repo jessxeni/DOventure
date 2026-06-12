@@ -41,9 +41,16 @@ public class App {
     CommandLineRunner seedUser(UserRepository userRepository) {
         return args -> {
             try {
-                if (userRepository.findByUsername("jdoe").isEmpty()) {
+                //Test User 1
+                if (userRepository.findByUsername("test1").isEmpty()) {
                     BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
-                    User u = new User(null, "jdoe", "jdoe@example.com", "John", "Doe", Instant.now(), 0, passwordEncoder.encode("password"));
+                    User u = new User(null, "test1", "test1@example.com", "test", "testName", Instant.now(), 250, passwordEncoder.encode("test1"));
+                    userRepository.save(u);
+                }
+                //Test User 2
+                if (userRepository.findByUsername("test2").isEmpty()) {
+                    BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+                    User u = new User(null, "test2", "test2@example.com", "test2", "testName2", Instant.now(), 300, passwordEncoder.encode("test2"));
                     userRepository.save(u);
                 }
             } catch (Exception ex) {
@@ -95,8 +102,8 @@ public class App {
             westfalenpark.setDescription("");
             westfalenpark.setImageUrl("https://upload.wikimedia.org/wikipedia/commons/3/33/Westfalenpark_Dortmund%2C_Teich_am_Eingang.jpg");
             westfalenpark.setDogsLeashed(false);
-            westfalenpark.setAreaSize(0.0);
-            westfalenpark.setEvents(List.of());
+            westfalenpark.setAreaSize(700000.0);
+            westfalenpark.setEvents(List.of("Schaustelle Baustelle I","Dortmunder Kaspertheater", "Flo(h)rian Trödelmarkt"));
             parkRepository.save(westfalenpark);
             var rombergpark = new Park();
             rombergpark.setName("Rombergpark");
@@ -110,8 +117,8 @@ public class App {
             rombergpark.setDescription("");
             rombergpark.setImageUrl("https://www.dortmund.de/dortmund/projekte/dortmund-erleben/botanischer-garten-rombergpark/bilder/homepage-standard-bilder/stoffregenallee_01_bgr_w632h576.webp");
             rombergpark.setDogsLeashed(false);
-            rombergpark.setAreaSize(0.0);
-            rombergpark.setEvents(List.of());
+            rombergpark.setAreaSize(680000.0);
+            rombergpark.setEvents(List.of("Festgottesdienst zu Fronleichnam"));
             parkRepository.save(rombergpark);
             var dortmunderU = new Restaurant();
             dortmunderU.setName("Dortmunder U");

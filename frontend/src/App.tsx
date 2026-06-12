@@ -1,65 +1,131 @@
-import { useState } from 'react';
-import Map from './Map';
+import {BrowserRouter,
+    Link,
+    Navigate,
+    Route,
+    Routes,
+    useLocation,
+    useNavigate,
+} from 'react-router-dom';
 import './index.css';
-import { Profile } from './Profile';
-import { Impressum } from './Impressum';
-import { Datenschutz } from './Datenschutz';
-import { Footer } from './Footer';
+import {Footer} from './components/Footer';
+import {Datenschutz} from './pages/Datenschutz';
+import {Impressum} from './pages/Impressum';
+import LoginPage from './pages/LoginPage';
+import Map from './pages/Map';
+import {Profile} from './pages/Profile';
+import {isAuthenticated, logout} from './utils/auth';
+import type {JSX} from 'react';
+import {Scoreboard} from "./Scoreboard";
 
 const SCORE = 0;
 
-const routes: Record<string, string> = {
-  '/': 'Karte',
-  '/profile': 'Profil',
-  '/impressum': 'Impressum',
-  '/datenschutz': 'Datenschutz',
+const PAGE_TITLES: Record<string, string> = {
+    '/': 'Karte',
+    '/datenschutz': 'Datenschutz',
+    '/impressum': 'Impressum',
+    '/profile': 'Profil',
+  '/scoreboard': 'Scoreboard',
 };
 
-function getPath(): string {
-  const p = window.location.pathname;
-  return routes[p] ? p : '/';
+function Header() {
+    const navigate = useNavigate();
+    const {pathname} = useLocation();
+
+    if (pathname === '/login') {
+        return null;
+    }
+
+    const pageName = PAGE_TITLES[pathname] ?? 'DOventure';
+
+    const handleLogout = () => {
+        logout();
+        navigate('/login', {replace: true});
+    };
+
+    return (
+        <header>
+            <strong>{pageName}</strong>
+
+            <nav>
+                <Link to='/'>Karte</Link>
+                <Link to='/profile'>Profil</Link>
+                <Link to='/scoreboard' >Scoreboard</Link>
+            </nav>
+
+            <span>Score: {SCORE}</span>
+
+            <button type='button' onClick={handleLogout}>
+                Logout
+            </button>
+        </header>
+    );
 }
 
-interface HeaderProps {
-  pageName: string;
-  onClickHome: () => void;
-  onClickProfile: () => void;
+type GuardProps = {
+    children: JSX.Element;
+};
+
+function RequireAuth({children}: GuardProps) {
+    const location = useLocation();
+
+    if (!isAuthenticated()) {
+        return <Navigate to='/login' replace state={{from: location}}/>;
+    }
+
+    return children;
 }
 
-function Header({ pageName, onClickHome, onClickProfile }: HeaderProps) {
-  return (
-    <header>
-      <button type="button" onClick={onClickHome} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, font: 'inherit' }}>
-        <strong style={{color: "blue", textDecoration: "underline"}}>DOventure</strong>
-      </button>
-      <span>{pageName}</span>
-      <span>Score: {SCORE}</span>
-      <button type="button" onClick={onClickProfile}>Profil</button>
-    </header>
-  );
+function RedirectIfAuthenticated({children}: GuardProps) {
+    if (isAuthenticated()) {
+        return <Navigate to='/' replace/>;
+    }
+
+    return children;
+}
+
+function AppFooter() {
+    const navigate = useNavigate();
+
+    return <Footer onNavigate={navigate}/>;
 }
 
 function App() {
-  const [path, setPath] = useState<string>(getPath);
-  const pageName = routes[path] ?? 'DOventure';
+    return (
+        <BrowserRouter>
+            <div style={{display: 'flex', flexDirection: 'column', height: '100vh'}}>
+                <Header/>
 
-  const navigate = (to: string) => {
-    window.history.pushState({}, '', to);
-    setPath(to);
-  };
+                <div style={{flex: 1, display: 'flex', minHeight: 0}}>
+                    <Routes>
+                        <Route path='/login' element={
+                            <RedirectIfAuthenticated>
+                                <LoginPage/>
+                            </RedirectIfAuthenticated>
+                        }/>
 
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-      <Header pageName={pageName} onClickHome={() => navigate('/')} onClickProfile={() => navigate('/profile')} />
-      <div style={{ flex: 1, display: 'flex', minHeight: 0 }}>
-        {path === '/'           && <Map />}
-        {path === '/profile'    && <Profile />}
-        {path === '/impressum'  && <Impressum />}
-        {path === '/datenschutz' && <Datenschutz />}
-      </div>
-      <Footer onNavigate={navigate} />
-    </div>
-  );
+                        <Route path='/' element={
+                            <RequireAuth>
+                                <Map/>
+                            </RequireAuth>
+                        }/>
+
+                        <Route path='/profile' element={
+                            <RequireAuth>
+                                <Profile/>
+                            </RequireAuth>
+                        }/>
+
+                        <Route path='/impressum' element={<Impressum/>}/>
+                        <Route path='/datenschutz' element={<Datenschutz/>}/>
+                        <Route path='/scoreboard' element={<Scoreboard/>}/>
+                        <Route path='*' element={<Navigate to='/' replace/>}/>
+                    </Routes>
+                </div>
+
+                <AppFooter/>
+            </div>
+        </BrowserRouter>
+    );
 }
 
 export default App;

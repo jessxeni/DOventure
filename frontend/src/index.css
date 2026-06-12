@@ -1,15 +1,48 @@
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: system-ui, sans-serif;
+}
+
+button,
+input {
+    font-family: inherit;
+    font-size: inherit;
+}
+
+a {
+    color: inherit;
 }
 
 header {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #d0d0d0;
 }
 
+header nav {
+    display: flex;
+    gap: 0.75rem;
+}
+
+header button {
+    padding: 0.35rem 0.65rem;
+    border: 1px solid #d0d0d0;
+    border-radius: 0.4rem;
+    background: #ffffff;
+    cursor: pointer;
+}
+
+.page-content {
+    padding: 1rem;
+}
