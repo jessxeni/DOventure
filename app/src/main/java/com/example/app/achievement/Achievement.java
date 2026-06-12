@@ -16,10 +16,8 @@ public class Achievement {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // 'key' ist ein reserviertes Wort in manchen Datenbanken (z.B. H2).
-    // Benennen wir das Feld in der Entity um (code) und behalten den Spaltennamen bei.
     @Column(name = "ach_key", nullable = false, unique = true)
-    private String code; // z.B. "first_login", "score_100", etc.
+    private String code;
 
     @Column(nullable = false)
     private String title;
