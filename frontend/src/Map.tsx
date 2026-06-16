@@ -74,7 +74,8 @@ function SearchPanel({ mapObjects }: SearchPanelProps) {
   const [showDropdown, setShowDropdown] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState<number>(-1);
 
-  const suggestions = searchTerm.trim() === '' ? [] : mapObjects.filter(o => o.name.toLowerCase().includes(searchTerm.toLowerCase())).slice(0, 8);
+  const normalizedTerm = searchTerm.trim().toLowerCase();
+  const suggestions = normalizedTerm === '' ? [] : mapObjects.filter(o => o.name.toLowerCase().includes(normalizedTerm)).slice(0, 8);
 
   const selectSuggestion = (obj: MapObject) => {
     setSearchTerm(obj.name);
