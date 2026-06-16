@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import { authFetch, getUserId } from '../utils/auth';
 
 interface MapObject {
   id: number;
@@ -177,11 +179,60 @@ function SearchPanel({ mapObjects }: SearchPanelProps) {
   );
 }
 
+type VisitStatus = 'idle' | 'loading' | 'success' | 'error';
+
+interface VisitButtonProps {
+  mapObjectId: number;
+  mapObjectType: string;
+  points: number;
+}
+
+function VisitButton({ mapObjectId, mapObjectType, points }: VisitButtonProps) {
+  const [status, setStatus] = useState<VisitStatus>('idle');
+
+  const handleClick = () => {
+    const userId = getUserId();
+    if (!userId) {
+      setStatus('error');
+      return;
+    }
+    setStatus('loading');
+    authFetch('/api/visit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId, mapObjectId, mapObjectType, points }),
+    })
+      .then(res => {
+        if (!res.ok) throw new Error('non-ok response');
+        setStatus('success');
+      })
+      .catch(() => setStatus('error'));
+  };
+
+  if (status === 'success') {
+    return <div style={{ color: 'green', marginTop: '6px' }}>Besucht! (+{points} Punkte)</div>;
+  }
+  if (status === 'error') {
+    return <div style={{ color: 'red', marginTop: '6px' }}>Fehler</div>;
+  }
+
+  return (
+    <button
+      type="button"
+      disabled={status === 'loading'}
+      onClick={handleClick}
+      style={{ marginTop: '6px', cursor: status === 'loading' ? 'wait' : 'pointer' }}
+    >
+      {status === 'loading' ? 'Lädt ...' : 'Besuchen'}
+    </button>
+  );
+}
+
 function Map() {
   const [mapObjects, setMapObjects] = useState<MapObject[]>([]);
 
   useEffect(() => {
-    fetch('/map')
+    authFetch('/map')
       .then<MapObject[]>(res => res.json())
       .then(data => setMapObjects(data))
       .catch(console.error);
@@ -235,6 +286,13 @@ function Map() {
                   <div>
                     <a href={obj.link} target="_blank" rel="noopener noreferrer">Zur Website</a>
                   </div>
+                )}
+                {obj.category && (
+                  <VisitButton
+                    mapObjectId={obj.id}
+                    mapObjectType={obj.category}
+                    points={obj.scorePoints}
+                  />
                 )}
               </Popup>
             </Marker>
