@@ -82,25 +82,58 @@ function SearchPanel({ mapObjects }: SearchPanelProps) {
     if (!map) return;
     const latlng: [number, number] = [obj.latitude, obj.longitude];
     try { map.closePopup(); } catch (e) {}
+    const escapeHtml = (value: string) =>
+      value.replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      }[c]!));
+
+    const safeHttpUrl = (url: string) => {
+      try {
+        const u = new URL(url, window.location.origin);
+        return (u.protocol === 'http:' || u.protocol === 'https:') ? u.toString() : null;
+      } catch {
+        return null;
+      }
+    };
+
     const buildPopupHtml = (o: MapObject) => {
       const parts: string[] = [];
-      if (o.imageUrl) {
-        parts.push(`<div style="margin-bottom:6px"><img src=\"${o.imageUrl}\" style=\"width:100%;max-width:200px;height:120px;object-fit:cover;border-radius:4px;display:block;\" alt=\"${o.name}\"></div>`);
+      const name = escapeHtml(o.name);
+
+      const safeImg = o.imageUrl ? safeHttpUrl(o.imageUrl) : null;
+      if (safeImg) {
+        parts.push(
+          `<div style="margin-bottom:6px"><img src="${escapeHtml(safeImg)}" style="width:100%;max-width:200px;height:120px;object-fit:cover;border-radius:4px;display:block;" alt="${name}"></div>`,
+        );
       }
-      parts.push(`<div style=\"font-weight:700;margin-bottom:6px\">${o.name}</div>`);
-      if (o.isAchievement) parts.push(`<div style=\"color:green;font-weight:600;margin-bottom:4px\">Achievement</div>`);
-      if (o.type) parts.push(`<div>Typ: ${BUILDING_TYPE_LABELS[o.type] ?? o.type}</div>`);
-      if (o.description) parts.push(`<div style=\"margin-top:6px\">${o.description}</div>`);
-      if (o.openingHours) parts.push(`<div>Öffnungszeiten: ${o.openingHours}</div>`);
+
+      parts.push(`<div style="font-weight:700;margin-bottom:6px">${name}</div>`);
+      if (o.isAchievement) parts.push('<div style="color:green;font-weight:600;margin-bottom:4px">Achievement</div>');
+      if (o.type) parts.push(`<div>Typ: ${escapeHtml(BUILDING_TYPE_LABELS[o.type] ?? o.type)}</div>`);
+      if (o.description) parts.push(`<div style="margin-top:6px">${escapeHtml(o.description)}</div>`);
+      if (o.openingHours) parts.push(`<div>Öffnungszeiten: ${escapeHtml(o.openingHours)}</div>`);
       if (o.rating != null) parts.push(`<div>Bewertung: ${o.rating} / 5</div>`);
       if (o.scorePoints > 0) parts.push(`<div>Punkte: ${o.scorePoints}</div>`);
-      if (o.menu) parts.push(`<div>Menü: ${o.menu}</div>`);
+      if (o.menu) parts.push(`<div>Menü: ${escapeHtml(o.menu)}</div>`);
       if (o.dogsLeashed != null) parts.push(`<div>Hunde: ${o.dogsLeashed ? 'Leinenpflicht' : 'Frei laufen erlaubt'}</div>`);
       if (o.areaSize != null) parts.push(`<div>Fläche: ${o.areaSize} m²</div>`);
-      if (o.events && o.events.length > 0) parts.push(`<div>Veranstaltungen:<ul style=\"margin:0;padding-left:1.2em\">${o.events.map(e => `<li>${e}</li>`).join('')}</ul></div>`);
-      if (o.link) parts.push(`<div><a href=\"${o.link}\" target=\"_blank\" rel=\"noopener noreferrer\">Zur Website</a></div>`);
+      if (o.events && o.events.length > 0) {
+        const eventsHtml = o.events.map(e => `<li>${escapeHtml(e)}</li>`).join('');
+        parts.push(`<div>Veranstaltungen:<ul style="margin:0;padding-left:1.2em">${eventsHtml}</ul></div>`);
+      }
+
+      const safeLink = o.link ? safeHttpUrl(o.link) : null;
+      if (safeLink) {
+        parts.push(`<div><a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer">Zur Website</a></div>`);
+      }
+
       return parts.join('');
     };
+
     const html = buildPopupHtml(obj);
     try {
       L.popup({ maxWidth: 320 }).setLatLng(latlng).setContent(html).openOn(map);
