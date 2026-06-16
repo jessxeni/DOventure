@@ -172,7 +172,6 @@ function SearchPanel({ mapObjects }: SearchPanelProps) {
           </div>
         )}
       </div>
-      <div style={{ marginTop: 12, background: 'rgba(255,255,255,0.9)', padding: 10, borderRadius: 8, minHeight: 60 }}></div>
     </div>
   );
 }
