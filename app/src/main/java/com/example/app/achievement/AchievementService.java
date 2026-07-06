@@ -69,15 +69,15 @@ public class AchievementService {
         }
 
         return achievementRepository.findById(achievementId)
-                .map(achievement -> {
-                    UserAchievement userAchievement = new UserAchievement();
-                    userAchievement.setUser(new com.example.app.user.User());
-                    userAchievement.getUser().setId(userId);
-                    userAchievement.setAchievement(achievement);
-                    userAchievement.setUnlockedAt(java.time.Instant.now());
+                .flatMap(achievement -> userRepository.findById(userId)
+                        .map(user -> {
+                            UserAchievement userAchievement = new UserAchievement();
+                            userAchievement.setUser(user);
+                            userAchievement.setAchievement(achievement);
+                            userAchievement.setUnlockedAt(java.time.Instant.now());
 
-                    return userAchievementRepository.save(userAchievement);
-                });
+                            return userAchievementRepository.save(userAchievement);
+                        }));
     }
 }
 
