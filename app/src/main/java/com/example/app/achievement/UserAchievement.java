@@ -29,5 +29,12 @@ public class UserAchievement {
 
     @Column(nullable = false, columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
     private Instant unlockedAt;
+
+    @PrePersist
+    void prePersist() {
+        if (unlockedAt == null) {
+            unlockedAt = Instant.now();
+        }
+    }
 }
 
