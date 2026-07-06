@@ -46,7 +46,7 @@ public class AchievementService {
      * Get achievements for a specific user
      */
     public List<UserAchievement> getUserAchievements(Long userId) {
-        return userAchievementRepository.findByUserId(userId);
+        return userAchievementRepository.findByUser_Id(userId);
     }
 
     /**
