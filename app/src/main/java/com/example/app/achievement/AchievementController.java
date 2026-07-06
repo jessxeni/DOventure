@@ -1,5 +1,6 @@
 package com.example.app.achievement;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -52,11 +53,13 @@ public class AchievementController {
     public ResponseEntity<Void> awardAchievement(
             @PathVariable Long userId,
             @PathVariable Long achievementId) {
-        UserAchievement result = achievementService.awardAchievement(userId, achievementId);
-        if (result == null) {
-            return ResponseEntity.badRequest().build();
+        if (achievementService.userHasAchievement(userId, achievementId)) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
         }
-        return ResponseEntity.ok().build();
+
+        return achievementService.awardAchievement(userId, achievementId)
+                .<ResponseEntity<Void>>map(ignored -> ResponseEntity.ok().build())
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     /**

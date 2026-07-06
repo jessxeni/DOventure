@@ -9,8 +9,8 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 
 @Entity
-//noinspection JpaUnresolvedTable,JpaUnresolvedColumn
 @Table(name = "user_achievements")
+@SuppressWarnings("JpaUnresolvedTable")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

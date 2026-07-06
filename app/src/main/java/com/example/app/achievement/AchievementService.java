@@ -1,8 +1,8 @@
 package com.example.app.achievement;
-
 import org.springframework.stereotype.Service;
 import jakarta.annotation.PostConstruct;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class AchievementService {
@@ -59,24 +59,22 @@ public class AchievementService {
     /**
      * Award an achievement to a user
      */
-    public UserAchievement awardAchievement(Long userId, Long achievementId) {
+    public Optional<UserAchievement> awardAchievement(Long userId, Long achievementId) {
         if (userHasAchievement(userId, achievementId)) {
             // Already awarded
-            return null;
+            return Optional.empty();
         }
 
-        Achievement achievement = achievementRepository.findById(achievementId).orElse(null);
-        if (achievement == null) {
-            return null;
-        }
+        return achievementRepository.findById(achievementId)
+                .map(achievement -> {
+                    UserAchievement userAchievement = new UserAchievement();
+                    userAchievement.setUser(new com.example.app.user.User());
+                    userAchievement.getUser().setId(userId);
+                    userAchievement.setAchievement(achievement);
+                    userAchievement.setUnlockedAt(java.time.Instant.now());
 
-        UserAchievement userAchievement = new UserAchievement();
-        userAchievement.setUser(new com.example.app.user.User());
-        userAchievement.getUser().setId(userId);
-        userAchievement.setAchievement(achievement);
-        userAchievement.setUnlockedAt(java.time.Instant.now());
-
-        return userAchievementRepository.save(userAchievement);
+                    return userAchievementRepository.save(userAchievement);
+                });
     }
 }
 
