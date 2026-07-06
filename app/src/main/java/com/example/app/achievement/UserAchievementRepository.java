@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Optional;
 
 public interface UserAchievementRepository extends JpaRepository<UserAchievement, Long> {
-    List<UserAchievement> findByUserId(Long userId);
+    List<UserAchievement> findByUser_Id(Long userId);
 
-    Optional<UserAchievement> findByUserIdAndAchievementId(Long userId, Long achievementId);
+    Optional<UserAchievement> findByUser_IdAndAchievement_Id(Long userId, Long achievementId);
 }
 
