@@ -8,11 +8,14 @@ import java.util.Optional;
 public class AchievementService {
     private final AchievementRepository achievementRepository;
     private final UserAchievementRepository userAchievementRepository;
+    private final com.example.app.user.UserRepository userRepository;
 
     public AchievementService(AchievementRepository achievementRepository,
-                              UserAchievementRepository userAchievementRepository) {
+                              UserAchievementRepository userAchievementRepository,
+                              com.example.app.user.UserRepository userRepository) {
         this.achievementRepository = achievementRepository;
         this.userAchievementRepository = userAchievementRepository;
+        this.userRepository = userRepository;
     }
 
     /**
