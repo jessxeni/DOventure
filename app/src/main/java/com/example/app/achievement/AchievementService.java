@@ -53,7 +53,7 @@ public class AchievementService {
      * Check if user has an achievement
      */
     public boolean userHasAchievement(Long userId, Long achievementId) {
-        return userAchievementRepository.findByUserIdAndAchievementId(userId, achievementId).isPresent();
+        return userAchievementRepository.findByUser_IdAndAchievement_Id(userId, achievementId).isPresent();
     }
 
     /**
