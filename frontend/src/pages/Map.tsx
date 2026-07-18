@@ -20,13 +20,6 @@ function Map() {
     });
 
     useEffect(() => {
-        authFetch('/map')
-            .then<MapObject[]>(res => res.json())
-            .then(data => setMapObjects(data))
-            .catch(console.error);
-    }, []);
-
-    useEffect(() => {
         const params = new URLSearchParams();
 
         if (filters.category) params.append('category', filters.category);
@@ -59,7 +52,7 @@ function Map() {
                 {mapObjects.map(obj => {
                     const color = obj.category ? (CATEGORY_CONFIG[obj.category]?.color ?? DEFAULT_COLOR) : DEFAULT_COLOR;
                     return (
-                        <MapMarker key={obj.id} mapObject={obj} color={color}/>
+                        <MapMarker key={`${obj.id}-${obj.category}`} mapObject={obj} color={color}/>
                     );
                 })}
                 <FilterPanel onChange={setFilters}/>

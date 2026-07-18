@@ -37,11 +37,19 @@ function FilterPanel({onChange}: FilterPanelProps) {
     useEffect(() => {
         if (!containerRef.current) return;
         const container = containerRef.current;
+
         L.DomEvent.disableClickPropagation(container);
         L.DomEvent.disableScrollPropagation(container);
-        const control = L.control({position: 'topright'});
-        control.onAdd = () => container;
+
+        const FilterControl = L.Control.extend({
+            onAdd: function() {
+                return container;
+            }
+        });
+
+        const control = new FilterControl({position: 'topright'});
         control.addTo(map);
+
         return () => {
             control.remove();
         };

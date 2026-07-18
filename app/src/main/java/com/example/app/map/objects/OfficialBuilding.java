@@ -30,5 +30,5 @@ public class OfficialBuilding implements MapObjectInterface {
   private BuildingType type;
   private String imageUrl;
 
-  public String getCategory() { return "OFFICIAL_BUILDING"; }
+  public String getCategory() { return "OfficialBuilding"; }
 }

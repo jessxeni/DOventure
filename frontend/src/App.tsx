@@ -10,12 +10,12 @@ import './index.css';
 import {Footer} from './components/Footer';
 import {Datenschutz} from './pages/Datenschutz';
 import {Impressum} from './pages/Impressum';
-import LoginPage from './pages/LoginPage';
+import Login from './pages/Login.tsx';
 import Map from './pages/Map';
 import {Profile} from './pages/Profile';
 import {isAuthenticated, logout} from './utils/auth';
 import type {JSX} from 'react';
-import {Scoreboard} from "./Scoreboard";
+import {Scoreboard} from "./pages/Scoreboard.tsx";
 
 const SCORE = 0;
 
@@ -99,7 +99,7 @@ function App() {
                     <Routes>
                         <Route path='/login' element={
                             <RedirectIfAuthenticated>
-                                <LoginPage/>
+                                <Login/>
                             </RedirectIfAuthenticated>
                         }/>
 

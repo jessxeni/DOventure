@@ -47,9 +47,7 @@ public class MapObjectService {
                            .map(MapObjectInterface::getCategory)
                            .distinct()
                            .toList();
-
     dto.maxRating = 5.0;
-
     return dto;
   }
 
