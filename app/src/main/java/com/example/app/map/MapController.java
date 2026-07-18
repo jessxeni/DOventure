@@ -2,19 +2,29 @@ package com.example.app.map;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
+@RequestMapping("/map")
 public class MapController {
 
-private final MapObjectService service;
+  private final MapObjectService service;
 
-  @GetMapping("/map")
-  public ResponseEntity<List<? extends MapObjectInterface>> getMapObjects() {
-    return ResponseEntity.ok(service.getAllMapObjects());
+  @GetMapping()
+  public ResponseEntity<List<? extends MapObjectInterface>> getFilteredMapObjects(@RequestHeader("Authorization") String authHeader,
+                                                                                  @RequestParam(required = false) String category,
+                                                                                  @RequestParam(required = false) Boolean open,
+                                                                                  @RequestParam(required = false) Boolean visited,
+                                                                                  @RequestParam(required = false) Double rating) {
+    return ResponseEntity.ok(service.getFilteredMapObjects(category, open, visited, rating, authHeader));
+  }
+
+
+  @GetMapping("/filter-options")
+  public ResponseEntity<FilterOptionsDTO> getFilterOptions() {
+    return ResponseEntity.ok(service.getFilterOptions());
   }
 }
