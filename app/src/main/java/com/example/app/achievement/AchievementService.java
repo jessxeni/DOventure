@@ -89,11 +89,6 @@ public class AchievementService {
                         }));
     }
 
-    /**
-     * Get all achievements for a user, each annotated with progress towards
-     * unlocking it. Global (score-threshold) achievements and a few known
-     * visit-based achievements are auto-awarded here once their condition is met.
-     */
     public List<AchievementProgress> getAchievementsWithProgress(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new IllegalArgumentException("User not found: " + userId));
