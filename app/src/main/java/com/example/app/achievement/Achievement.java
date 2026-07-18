@@ -26,15 +26,15 @@ public class Achievement {
     private String description;
 
     @Column
-    private String icon; // z.B. "🎯", "⭐", "🏆"
+    private String icon;
 
     @Column(nullable = false, columnDefinition = "varchar(255) default 'Allgemein'")
     private String category = "Allgemein";
 
     @Column(nullable = false, columnDefinition = "integer default 0")
-    private Integer requiredScore = 0; // Score notwendig für dieses Achievement
+    private Integer requiredScore = 0;
 
     @Column(nullable = false, columnDefinition = "boolean default false")
-    private boolean global = false; // Wird automatisch beim Erreichen der Anforderung vergeben
+    private boolean global = false;
 }
 
