@@ -10,5 +10,6 @@ import java.util.Optional;
 @Repository
 public interface UserVisitRepository extends JpaRepository<UserVisit, Long> {
   Optional<UserVisit> findByUserAndMapObjectIdAndMapObjectType(User user, Long mapObjectId, String type);
-    List<UserVisit> findByVisitedAtAfter(Instant since);
+  List<UserVisit> findByVisitedAtAfter(Instant since);
+  List<UserVisit> findByUser(User user);
 }

@@ -110,7 +110,7 @@ public class AchievementService {
         boolean achieved;
 
         if (a.isGlobal() && a.getRequiredScore() > 0) {
-            int score = user.getTotalScore() != null ? user.getTotalScore() : 0;
+            int score = user.getTotalScore();
             requiredCount = a.getRequiredScore();
             progress = Math.min(score, requiredCount);
             achieved = manuallyUnlocked || score >= requiredCount;

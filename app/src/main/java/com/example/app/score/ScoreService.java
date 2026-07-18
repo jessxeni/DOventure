@@ -91,7 +91,7 @@ public class ScoreService implements LocationVisitObserver {
         List<LeaderboardEntry> leaderboard = new ArrayList<>();
         int rank = 1;
         for (User u : byScoreDesc.stream().limit(10).toList()) {
-            int score = u.getTotalScore() != null ? u.getTotalScore() : 0;
+            int score = u.getTotalScore();
             leaderboard.add(new LeaderboardEntry(rank++, u.getUsername(), score));
         }
         return leaderboard;
