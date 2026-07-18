@@ -17,18 +17,12 @@ public class AchievementController {
         this.achievementService = achievementService;
     }
 
-    /**
-     * Get all available achievements
-     */
     @GetMapping
     public ResponseEntity<List<Achievement>> getAllAchievements() {
         return ResponseEntity.ok(achievementService.getAllAchievements());
     }
 
-    /**
-     * Get achievements for a specific user
-     * Returns detailed info about which achievements the user has unlocked
-     */
+
     @GetMapping("/user/{userId}")
     public ResponseEntity<List<AchievementUserResponse>> getUserAchievements(@PathVariable Long userId) {
         List<UserAchievement> userAchievements = achievementService.getUserAchievements(userId);
@@ -46,9 +40,7 @@ public class AchievementController {
         return ResponseEntity.ok(responses);
     }
 
-    /**
-     * Award an achievement to a user
-     */
+
     @PostMapping("/{achievementId}/user/{userId}")
     public ResponseEntity<Void> awardAchievement(
             @PathVariable Long userId,
@@ -62,9 +54,7 @@ public class AchievementController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    /**
-     * Record to send achievement info with unlock date to frontend
-     */
+
     public record AchievementUserResponse(
             Long id,
             @JsonProperty("key") String code,

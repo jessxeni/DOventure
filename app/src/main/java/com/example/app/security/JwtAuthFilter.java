@@ -24,15 +24,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         String requestPath = request.getRequestURI();
 
+
         if (requestPath.endsWith("/api/users/login")) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        if (requestPath.startsWith("/api/users/scoreboard")) {
-            filterChain.doFilter(request, response);
-            return;
-        }
 
         if (requestPath.startsWith("/api/users")) {
             String authHeader = request.getHeader("Authorization");

@@ -6,6 +6,7 @@ import {BrowserRouter,
     useLocation,
     useNavigate,
 } from 'react-router-dom';
+import {useEffect, useState} from 'react';
 import './index.css';
 import {Footer} from './components/Footer';
 import {Datenschutz} from './pages/Datenschutz';
@@ -13,23 +14,32 @@ import {Impressum} from './pages/Impressum';
 import Login from './pages/Login.tsx';
 import Map from './pages/Map';
 import {Profile} from './pages/Profile';
-import {isAuthenticated, logout} from './utils/auth';
+import Score from './pages/Score';
+import {authFetch, isAuthenticated, logout} from './utils/auth';
 import type {JSX} from 'react';
-import {Scoreboard} from "./pages/Scoreboard.tsx";
-
-const SCORE = 0;
 
 const PAGE_TITLES: Record<string, string> = {
     '/': 'Karte',
     '/datenschutz': 'Datenschutz',
     '/impressum': 'Impressum',
+    '/score': 'Score',
     '/profile': 'Profil',
-  '/scoreboard': 'Scoreboard',
 };
 
 function Header() {
     const navigate = useNavigate();
     const {pathname} = useLocation();
+    const [score, setScore] = useState<number | null>(null);
+
+    useEffect(() => {
+        if (pathname === '/login' || !isAuthenticated()) {
+            return;
+        }
+        authFetch('/api/score/me')
+            .then(res => (res.ok ? res.json() : null))
+            .then(data => setScore(data?.score ?? null))
+            .catch(() => setScore(null));
+    }, [pathname]);
 
     if (pathname === '/login') {
         return null;
@@ -48,11 +58,11 @@ function Header() {
 
             <nav>
                 <Link to='/'>Karte</Link>
+                <Link to='/score'>Score</Link>
                 <Link to='/profile'>Profil</Link>
-                <Link to='/scoreboard' >Scoreboard</Link>
             </nav>
 
-            <span>Score: {SCORE}</span>
+            <span>Score: {score ?? '—'}</span>
 
             <button type='button' onClick={handleLogout}>
                 Logout
@@ -115,9 +125,14 @@ function App() {
                             </RequireAuth>
                         }/>
 
+                        <Route path='/score' element={
+                            <RequireAuth>
+                                <Score/>
+                            </RequireAuth>
+                        }/>
+
                         <Route path='/impressum' element={<Impressum/>}/>
                         <Route path='/datenschutz' element={<Datenschutz/>}/>
-                        <Route path='/scoreboard' element={<Scoreboard/>}/>
                         <Route path='*' element={<Navigate to='/' replace/>}/>
                     </Routes>
                 </div>

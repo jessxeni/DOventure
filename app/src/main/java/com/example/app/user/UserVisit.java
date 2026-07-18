@@ -4,10 +4,13 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.time.Instant;
 
 @Entity
 @Getter
@@ -25,4 +28,12 @@ public class UserVisit {
     private Long mapObjectId;
     private String mapObjectType;
     private Integer pointsEarned;
+    private Instant visitedAt;
+
+    @PrePersist
+    void prePersist() {
+        if (visitedAt == null) {
+            visitedAt = Instant.now();
+        }
+    }
 }
