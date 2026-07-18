@@ -71,10 +71,6 @@ public class UserService {
 		return false;
 	}
 
-	public List<User> getTopScores() {
-		return userRepository.findTop10ByOrderByTotalScoreDesc();
-	}
-
 	public boolean hasVisited(User user, Long mapObjectId, String mapObjectType) {
 		return userVisitRepository.findByUserAndMapObjectIdAndMapObjectType(user, mapObjectId, mapObjectType).isPresent();
 	}

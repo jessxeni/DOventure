@@ -30,12 +30,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             return;
         }
 
-        // Make the scoreboard endpoint public; all other /api/users endpoints need a token
-        if (requestPath.startsWith("/api/users/scoreboard")) {
-            filterChain.doFilter(request, response);
-            return;
-        }
-
         // Alle anderen /api/users Endpoints brauchen einen Token
         if (requestPath.startsWith("/api/users")) {
             String authHeader = request.getHeader("Authorization");

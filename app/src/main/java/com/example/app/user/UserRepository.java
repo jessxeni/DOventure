@@ -11,7 +11,7 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByUsername(String username);
 
-    // Top 10 Users nach Score (absteigend sortiert)
-    List<User> findTop10ByOrderByTotalScoreDesc();
+    // Alle Users nach Score (absteigend sortiert), für Rangberechnung
+    List<User> findAllByOrderByTotalScoreDesc();
 }
 
