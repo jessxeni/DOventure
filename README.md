@@ -1,54 +1,123 @@
+# DOventure
 
-> [!IMPORTANT]
-> Replace this README with a detailed description of your project, your team, your architecture decisions, and instructions on how to run it.
+**DOventure** ist eine Progressive Web App (PWA), mit der Studierende und Besucher die Stadt
+Dortmund spielerisch erkunden. Nutzer entdecken Orte auf einer interaktiven Karte, sammeln beim
+Besuch neuer Orte Punkte und schalten Achievements frei.
+
+Das Projekt ist als Multi-Modul-Maven-Repository mit Spring Boot `4.0.6` auf Java `21` aufgebaut.
+Es besteht aus zwei Backend-Systemen, die asynchron über einen MQTT-Broker kommunizieren,
+einem React-Frontend (PWA)
+und einer Datenbank.
+GitHub Actions baut das Repository aus der Wurzel-`pom.xml`, sodass beim Umbenennen oder Hinzufügen von Maven-Modulen keine
+Workflow-Dateien angepasst werden müssen.
 
 ## Team
 
-Team Leader: Jess Xeni Schäfer
+Team Leader: Jess Schäfer
 
 Members: Tom Joost, Felix Wenig, Leon Walger, Emma Depke, Dennis Hockenbrink, Phil Dünnebacke
 
+## Architektur
+
+Das System ist bewusst in lose gekoppelte Bausteine geteilt:
+
+| Baustein           | Technologie                             | Aufgabe                                                                   |
+|--------------------|-----------------------------------------|---------------------------------------------------------------------------|
+| `app` (Backend 1)  | Spring Boot, JPA, Spring Security (JWT) | REST-API, Karten-Verwaltung, Score & Achievements, publiziert MQTT-Events |
+| `mqtt` (Backend 2) | Standalone Java, Eclipse Paho           | Subscriber, verarbeitet Besuchs-Events unabhängig vom Sender              |
+| `frontend`         | React 19, TypeScript, Vite, Leaflet     | PWA mit Kartenansicht, Scoreboard, Achievements und Login                 |
+| Broker             | Eclipse Mosquitto 2                     | Vermittelt die asynchrone Kommunikation zwischen `app` und `mqtt`         |
+| Datenbank          | H2                                      | Persistiert Nutzer, Orte, Achievements und Scores                         |
+
+Die Entwurfsmuster-Entscheidungen (Factory, Adapter, Observer) sind im folgenden Abschnitt ausführlich begründet.
+Die zugehörigen OOD-Klassendiagramme und das Verteilungsdiagramm werden separat abgegeben.
+
+### Zwei Backend-Systeme mit MQTT-Kommunikation
+
+Das Projekt wurde in zwei eigenständige Maven-Module aufgeteilt: app und mqtt.
+Di eKommunikation läuft asynchron über den Top  `doventure/location/visited`. 
+Das `app`-Backend publiziert ein JSON-Event, wenn ein Nutzer einen Ort besucht.
+Das `mqtt`-Backend subscribed auf diesen Topic und verarbeitet die eingehenden Nachrichten unabhängig vom Sender.
+
+### Entwurfsmuster
+
+Im System wurden drei Entwurfsmuster implementiert:
+Factory Pattern, Adapter Pattern, Observer Pattern.
+
+#### Factory Pattern
+
+##### Klasse 
+`app/src/main/java/com/example/app/map/MapObjectFactory.java`
+
+##### Umsetzung und Begründung
+
+Das System kennt vier Arten von Kartenobjekten (`OfficialBuilding`, `Park`, `Restaurant`, `Sights`, die alle `MapObjectInterface` implementieren. 
+Die Factory wird aktuell im Seed-Prozess verwendet, um beim Initialisieren der Datenbank typisierte MapObjects zu erstellen.
+Perspektivisch ist die Factory für die Erstellung neuer Kartenobjekte über das Frontend vorgesehen: Wenn Nutzer oder Admins neue Points of Interest anlegen, kann die Factory basierend auf der gewählten Kategorie das passende Objekt instanziieren, ohne dass die Controller-Logik alle konkreten Klassen kennen muss.
+
+Die Factory zentralisiert die Erzeugungslogik an einem Ort. Anstatt `new OfficialBuilding()` an mehreren Stellen im Code zu verstreuen, wird die Instanziierung über `mapObjectFactory.create(MapObjectType.OFFICIAL_BUILDING)` gekapselt. 
+Dadurch müssen Änderungen an Konstruktoren oder Initialisierungslogik nur in der Factory vorgenommen werden, nicht in jedem aufrufenden Code. 
+Wird ein neuer Typ hinzugefügt (z. B. `MUSEUM`), beschränkt sich die Änderung auf das Enum `MapObjectType` und die Factory – der Seed-Code und andere Nutzer der Factory bleiben unverändert.
+
+#### Adapter Pattern
+
+##### Klassen
+`app/src/main/java/com/example/app/mqtt/MqttGateway.java` (Ziel-Interface)
+`app/src/main/java/com/example/app/mqtt/PahoMqttAdapter.java` (Adapter)
+
+##### Umsetzung und Begründung
+Der `MqttPublisher` muss Nachrichten versenden, aber nicht wissen, welche konkrete MQTT-Bibliothek verwendet wird. Ohne Adapter wäre Paho direkt in `MqttPublisher` eingebunden – ein Wechsel der Bibliothek (z. B. auf HiveMQ Client) würde alle nutzenden Klassen betreffen.
+
+Paho hat eine fremde, inkompatible Schnittstelle (`MqttClient.publish(String, MqttMessage)`) die nicht zur internen Erwartung des Systems passt (`publish(String topic, String message)`). 
+Der Adapter macht die externe API mit der internen kompatibel, ohne dass Paho-spezifische Typen (`MqttMessage`, `MqttException) in die Geschäftslogik eindringen.
+
+#### Observer Pattern
+
+##### Klassen
+`app/src/main/java/com/example/app/score/LocationVisitObserver.java` (Observer-Interface)
+`app/src/main/java/com/example/app/score/LocationVisitEvent.java` (Event-Daten)
+`app/src/main/java/com/example/app/score/LocationVisitService.java` (Subject)
+`app/src/main/java/com/example/app/score/ScoreService.java` (Observer)
+`app/src/main/java/com/example/app/mqtt/MqttPublisher.java` (Observer)
+
+##### Umsetzung und Begründung
+Wenn ein Nutzer einen Ort besucht, müssen zwei unabhängige Dinge passieren: Punkte werden vergeben und ein MQTT-Event wird publiziert. Ohne Observer-Muster müsste <code node="[object Object]" >LocationVisitService</code>  beide Services direkt kennen und aufrufen – eine enge Kopplung, die bei jedem neuen Observer (z. B. ein Benachrichtigungsdienst) eine Änderung der bestehenden Klasse erzwingt.
+
+Mit dem Observer-Muster ist `LocationVisitService` offen für Erweiterungen, aber geschlossen für Änderungen (Open/Closed Principle). 
+Spring sammelt alle Beans, die `LocationVisitObserver` implementieren, automatisch via Dependency Injection in einer Liste. 
+Ein neuer Observer wird einfach als `@Component` hinzugefügt – keine Codeänderung in `LocationVisitService` nötig.
+
+
 ## Quickstart
 
-Run all Maven modules from the repository root:
+Gesamtsystem (alle vier Services) mit Docker starten:
 
 ```bash
-./mvnw verify
-./mvnw -pl app spring-boot:run
+./build.sh          # Linux/macOS
+./build.ps1         # Windows (PowerShell)
 ```
 
-Open the starter application endpoints:
+Danach erreichbar:
 
 ```text
-http://localhost:8080/
+Frontend:     http://localhost
+Backend-API:  http://localhost:8080
+H2-Konsole:   http://localhost:8080/h2-console
+MQTT-Broker:  localhost:1883
 ```
 
-Build the default container image from the repository root:
-
-```bash
-docker build -f Dockerfile.java --build-arg MODULE=app .
-```
-
-## Running the Project
-
-Run all modules and tests:
+Alternativ nur die Maven-Module bauen und testen:
 
 ```bash
 ./mvnw verify
 ```
 
-Run the default Spring Boot application module:
+## Voraussetzungen
 
-```bash
-./mvnw -pl app spring-boot:run
-```
-
-Package only the default application module:
-
-```bash
-./mvnw -pl app -am package
-java -jar app/target/app-1.0.0-SNAPSHOT.jar
-```
+- Java 21
+- Docker & Docker Compose (für das Gesamtsystem inkl. Broker und Frontend)
+- Node.js ≥ 22.12 (nur für die Frontend-Entwicklung außerhalb von Docker)
+- Keine lokale Maven-Installation nötig – das Repository enthält den Maven Wrapper
 
 ## Project Structure
 
@@ -106,14 +175,3 @@ DOventure/
 └── .github/                             # CI/CD pipelines & templates
     └── workflows/
 ```
-
-## Software Development Lifecycle
-
-Use the template as the foundation for the full project lifecycle:
-
-1. Capture work with the GitHub issue templates.
-2. Discuss scope, acceptance criteria, and responsibilities in the issue.
-3. Implement changes on a branch and keep the repository build green with `./mvnw verify`.
-4. Open a pull request using the PR template and address review feedback.
-5. Merge into `main` only after CI passes for both the Maven build and deployable container builds.
-6. Let the release workflow package and publish deployable modules that opt into container publishing.
