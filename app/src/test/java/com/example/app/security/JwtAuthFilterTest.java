@@ -1,6 +1,8 @@
 package com.example.app.security;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -22,56 +24,77 @@ class JwtAuthFilterTest {
     @Mock
     private FilterChain filterChain;
 
+    private JwtAuthFilter filter;
+
+    @BeforeEach
+    void setUp() {
+        filter = new JwtAuthFilter(jwtUtil);
+    }
+
     @Test
     void allowsLoginEndpointWithoutToken() throws Exception {
-        JwtAuthFilter filter = new JwtAuthFilter(jwtUtil);
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/api/users/login");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        filter.doFilterInternal(request, response, filterChain);
+        filter.doFilter(request, response, filterChain);
 
         verify(filterChain).doFilter(request, response);
-        verify(jwtUtil, never()).validateToken("anything");
     }
 
     @Test
     void blocksUserEndpointWithoutBearerToken() throws Exception {
-        JwtAuthFilter filter = new JwtAuthFilter(jwtUtil);
-        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/users");
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/users/1");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        filter.doFilterInternal(request, response, filterChain);
+        filter.doFilter(request, response, filterChain);
 
-        assertThat(response.getStatus()).isEqualTo(401);
-        assertThat(response.getContentAsString()).contains("Missing or invalid Authorization header");
         verify(filterChain, never()).doFilter(request, response);
+        assertUnauthorizedJson(response, "Missing or invalid Authorization header");
     }
 
     @Test
-    void allowsUserEndpointWithValidBearerToken() throws Exception {
-        JwtAuthFilter filter = new JwtAuthFilter(jwtUtil);
-        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/users");
-        request.addHeader("Authorization", "Bearer valid-token");
+    void invalidAuthorizationPrefixOnProtectedRouteReturnsUnauthorizedJson() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/users/1");
+        request.addHeader("Authorization", "Token abc");
         MockHttpServletResponse response = new MockHttpServletResponse();
-        when(jwtUtil.validateToken("valid-token")).thenReturn(true);
 
-        filter.doFilterInternal(request, response, filterChain);
+        filter.doFilter(request, response, filterChain);
 
-        verify(filterChain).doFilter(request, response);
+        verify(filterChain, never()).doFilter(request, response);
+        assertUnauthorizedJson(response, "Missing or invalid Authorization header");
     }
 
     @Test
     void blocksUserEndpointWithInvalidBearerToken() throws Exception {
-        JwtAuthFilter filter = new JwtAuthFilter(jwtUtil);
-        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/users");
-        request.addHeader("Authorization", "Bearer invalid-token");
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/users/1");
+        request.addHeader("Authorization", "Bearer broken-token");
         MockHttpServletResponse response = new MockHttpServletResponse();
-        when(jwtUtil.validateToken("invalid-token")).thenReturn(false);
+        when(jwtUtil.validateToken("broken-token")).thenReturn(false);
 
-        filter.doFilterInternal(request, response, filterChain);
+        filter.doFilter(request, response, filterChain);
 
-        assertThat(response.getStatus()).isEqualTo(401);
-        assertThat(response.getContentAsString()).contains("Invalid or expired token");
+        verify(jwtUtil).validateToken("broken-token");
         verify(filterChain, never()).doFilter(request, response);
+        assertUnauthorizedJson(response, "Invalid or expired token");
+    }
+
+    @Test
+    void allowsUserEndpointWithValidBearerToken() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/users/1");
+        request.addHeader("Authorization", "Bearer valid-token");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        when(jwtUtil.validateToken("valid-token")).thenReturn(true);
+
+        filter.doFilter(request, response, filterChain);
+
+        verify(jwtUtil).validateToken("valid-token");
+        verify(filterChain).doFilter(request, response);
+    }
+
+    private void assertUnauthorizedJson(MockHttpServletResponse response, String expectedError) throws Exception {
+        assertThat(response.getStatus()).isEqualTo(401);
+        assertThat(response.getContentType()).isEqualTo("application/json");
+        assertThat(new ObjectMapper().readTree(response.getContentAsString()).get("error").asText()).isEqualTo(expectedError);
     }
 }
+
