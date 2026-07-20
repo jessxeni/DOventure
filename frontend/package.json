@@ -8,7 +8,7 @@
   "dependencies": {
     "js-cookie": "^3.0.5",
     "jwt-decode": "^4.0.0",
-    "leaflet": "1.9.4",
+    "leaflet": "^1.9.4",
     "react": "19.2.5",
     "react-dom": "19.2.5",
     "react-leaflet": "5.0.0",
@@ -16,7 +16,7 @@
   },
   "devDependencies": {
     "@types/js-cookie": "^3.0.6",
-    "@types/leaflet": "^1.9.14",
+    "@types/leaflet": "^1.9.21",
     "@types/react": "^19.1.4",
     "@types/react-dom": "^19.1.4",
     "@vitejs/plugin-react": "^5.1.0",

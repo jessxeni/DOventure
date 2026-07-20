@@ -12,13 +12,13 @@ import java.util.Optional;
 public class UserService {
 	private final UserRepository userRepository;
 	private final BCryptPasswordEncoder passwordEncoder;
+	private final UserVisitRepository userVisitRepository;
 
-	public UserService(UserRepository userRepository) {
+	public UserService(UserRepository userRepository, UserVisitRepository userVisitRepository) {
 		this.userRepository = userRepository;
-		this.passwordEncoder = new BCryptPasswordEncoder();
+    this.userVisitRepository = userVisitRepository;
+    this.passwordEncoder = new BCryptPasswordEncoder();
 	}
-
-    // Sample data initialization moved to a CommandLineRunner bean in the main application class
 
 	public User createUser(User user) {
 		if (user.getCreatedAt() == null) {
@@ -71,7 +71,7 @@ public class UserService {
 		return false;
 	}
 
-	public List<User> getTopScores() {
-		return userRepository.findTop10ByOrderByTotalScoreDesc();
+	public boolean hasVisited(User user, Long mapObjectId, String mapObjectType) {
+		return userVisitRepository.findByUserAndMapObjectIdAndMapObjectType(user, mapObjectId, mapObjectType).isPresent();
 	}
 }
