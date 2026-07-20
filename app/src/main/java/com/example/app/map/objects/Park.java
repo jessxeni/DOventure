@@ -1,6 +1,7 @@
 package com.example.app.map.objects;
 
 import com.example.app.map.MapObjectInterface;
+import com.example.app.map.MapObjectType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -34,5 +35,5 @@ public class Park implements MapObjectInterface {
   private Double areaSize;
   private List<String> events;
 
-  public String getCategory() { return "PARK"; }
+  public MapObjectType getCategory() { return MapObjectType.PARK; }
 }

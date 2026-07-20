@@ -1,5 +1,6 @@
 package com.example.app.user;
 
+import com.example.app.map.MapObjectType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -26,7 +27,7 @@ public class UserVisit {
     private User user;
 
     private Long mapObjectId;
-    private String mapObjectType;
+    private MapObjectType mapObjectType;
     private Integer pointsEarned;
     private Instant visitedAt;
 

@@ -7,18 +7,17 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Column;
-import lombok.Data;
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.Instant;
 
 
 @Entity
 @Table(name = "users")
-@Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Getter
+@Setter
 public class User {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,8 +27,8 @@ public class User {
 	private String firstName;
 	private String lastName;
 	private Instant createdAt;
-	@Column(name = "total_score", nullable = false, columnDefinition = "integer default 0")
-	private Integer totalScore = 0;
-	@JsonProperty(access = JsonProperty.Access.WRITE_ONLY)// Damit nur POST / PUT akzeptiert wird und kein GET
+	@Column(name = "total_score", columnDefinition = "integer default 0")
+	private int totalScore = 0;
+	@JsonProperty(access = JsonProperty.Access.WRITE_ONLY)// get-request is forbidden
 	private String password;
 }
