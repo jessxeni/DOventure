@@ -1,6 +1,7 @@
 package com.example.app.map.objects;
 
 import com.example.app.map.MapObjectInterface;
+import com.example.app.map.MapObjectType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -29,5 +30,5 @@ public class Restaurant implements MapObjectInterface {
   private String menu;
   private String imageUrl;
 
-  public String getCategory() { return "RESTAURANT"; }
+  public MapObjectType getCategory() { return MapObjectType.RESTAURANT; }
 }

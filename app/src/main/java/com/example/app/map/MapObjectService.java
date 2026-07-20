@@ -55,7 +55,8 @@ public class MapObjectService {
     if (category == null || category.isBlank()) {
       return true;
     }
-    return obj.getClass().getSimpleName().equalsIgnoreCase(category);
+    var categoryEnum = MapObjectType.valueOf(category);
+    return obj.getCategory().equals(categoryEnum);
   }
 
   private boolean filterRating(MapObjectInterface obj, Double minRating) {

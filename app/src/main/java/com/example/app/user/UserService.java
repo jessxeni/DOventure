@@ -1,5 +1,6 @@
 package com.example.app.user;
 
+import com.example.app.map.MapObjectType;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -71,7 +72,7 @@ public class UserService {
 		return false;
 	}
 
-	public boolean hasVisited(User user, Long mapObjectId, String mapObjectType) {
+	public boolean hasVisited(User user, Long mapObjectId, MapObjectType mapObjectType) {
 		return userVisitRepository.findByUserAndMapObjectIdAndMapObjectType(user, mapObjectId, mapObjectType).isPresent();
 	}
 }

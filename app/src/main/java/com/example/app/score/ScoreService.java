@@ -1,6 +1,8 @@
 package com.example.app.score;
 
+import com.example.app.map.MapObjectType;
 import com.example.app.user.*;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -20,7 +22,8 @@ public class ScoreService implements LocationVisitObserver {
   private final UserRepository userRepository;
   private final UserVisitRepository userVisitRepository;
 
-  public void addScoreToUser(User user, Long mapObjectId, String mapObjectType, int points) {
+  @Transactional
+  public void addScoreToUser(User user, Long mapObjectId, MapObjectType mapObjectType, int points) {
     Optional<UserVisit> existingVisit = userVisitRepository.findByUserAndMapObjectIdAndMapObjectType(user, mapObjectId, mapObjectType);
 
     if (existingVisit.isEmpty()) {

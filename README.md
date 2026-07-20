@@ -35,7 +35,7 @@ Die zugehörigen OOD-Klassendiagramme und das Verteilungsdiagramm werden separat
 ### Zwei Backend-Systeme mit MQTT-Kommunikation
 
 Das Projekt wurde in zwei eigenständige Maven-Module aufgeteilt: app und mqtt.
-Di eKommunikation läuft asynchron über den Top  `doventure/location/visited`. 
+Die Kommunikation läuft asynchron über den Topic  `doventure/location/visited`. 
 Das `app`-Backend publiziert ein JSON-Event, wenn ein Nutzer einen Ort besucht.
 Das `mqtt`-Backend subscribed auf diesen Topic und verarbeitet die eingehenden Nachrichten unabhängig vom Sender.
 
@@ -69,7 +69,7 @@ Wird ein neuer Typ hinzugefügt (z. B. `MUSEUM`), beschränkt sich die Änderung
 Der `MqttPublisher` muss Nachrichten versenden, aber nicht wissen, welche konkrete MQTT-Bibliothek verwendet wird. Ohne Adapter wäre Paho direkt in `MqttPublisher` eingebunden – ein Wechsel der Bibliothek (z. B. auf HiveMQ Client) würde alle nutzenden Klassen betreffen.
 
 Paho hat eine fremde, inkompatible Schnittstelle (`MqttClient.publish(String, MqttMessage)`) die nicht zur internen Erwartung des Systems passt (`publish(String topic, String message)`). 
-Der Adapter macht die externe API mit der internen kompatibel, ohne dass Paho-spezifische Typen (`MqttMessage`, `MqttException) in die Geschäftslogik eindringen.
+Der Adapter macht die externe API mit der internen kompatibel, ohne dass Paho-spezifische Typen (`MqttMessage`, `MqttException`) in die Geschäftslogik eindringen.
 
 #### Observer Pattern
 
@@ -81,7 +81,7 @@ Der Adapter macht die externe API mit der internen kompatibel, ohne dass Paho-sp
 `app/src/main/java/com/example/app/mqtt/MqttPublisher.java` (Observer)
 
 ##### Umsetzung und Begründung
-Wenn ein Nutzer einen Ort besucht, müssen zwei unabhängige Dinge passieren: Punkte werden vergeben und ein MQTT-Event wird publiziert. Ohne Observer-Muster müsste <code node="[object Object]" >LocationVisitService</code>  beide Services direkt kennen und aufrufen – eine enge Kopplung, die bei jedem neuen Observer (z. B. ein Benachrichtigungsdienst) eine Änderung der bestehenden Klasse erzwingt.
+Wenn ein Nutzer einen Ort besucht, müssen zwei unabhängige Dinge passieren: Punkte werden vergeben und ein MQTT-Event wird publiziert. Ohne Observer-Muster müsste `LocationVisitService` beide Services direkt kennen und aufrufen – eine enge Kopplung, die bei jedem neuen Observer (z. B. ein Benachrichtigungsdienst) eine Änderung der bestehenden Klasse erzwingt.
 
 Mit dem Observer-Muster ist `LocationVisitService` offen für Erweiterungen, aber geschlossen für Änderungen (Open/Closed Principle). 
 Spring sammelt alle Beans, die `LocationVisitObserver` implementieren, automatisch via Dependency Injection in einer Liste. 

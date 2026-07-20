@@ -2,6 +2,7 @@ package com.example.app.map.objects;
 
 import com.example.app.map.BuildingType;
 import com.example.app.map.MapObjectInterface;
+import com.example.app.map.MapObjectType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -30,5 +31,5 @@ public class OfficialBuilding implements MapObjectInterface {
   private BuildingType type;
   private String imageUrl;
 
-  public String getCategory() { return "OfficialBuilding"; }
+  public MapObjectType getCategory() { return MapObjectType.OFFICIAL_BUILDING; }
 }

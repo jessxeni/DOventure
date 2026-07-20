@@ -1,4 +1,5 @@
 .profile-page {
+    flex: 1;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -11,8 +12,8 @@
     border-radius: 12px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
     padding: 40px;
-    max-width: 400px;
-    width: 100%;
+    width: 35%;
+    min-width: 700px;
 }
 
 .profile-card h1 {
