@@ -1,18 +1,17 @@
 package com.example.app.user;
 
-import com.example.app.user.UserVisitRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -31,7 +30,7 @@ class UserServiceTest {
     @Test
     void createUserSetsCreatedAtAndHashesPassword() {
         User input = new User(null, "alice", "alice@example.com", "Alice", "Tester", null, 0, "secret");
-        when(userRepository.save(input)).thenAnswer(invocation -> invocation.getArgument(0));
+        when(userRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         User created = userService.createUser(input);
 
@@ -47,7 +46,7 @@ class UserServiceTest {
         User update = new User(1L, "new", "new@example.com", "New", "User", null, 25, "");
 
         when(userRepository.findById(1L)).thenReturn(Optional.of(existing));
-        when(userRepository.save(update)).thenAnswer(invocation -> invocation.getArgument(0));
+        when(userRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         Optional<User> updated = userService.updateUser(update);
 
@@ -62,7 +61,7 @@ class UserServiceTest {
         User update = new User(1L, "alice", "new@example.com", "Alice", "Tester", existing.getCreatedAt(), 20, "new-secret");
 
         when(userRepository.findById(1L)).thenReturn(Optional.of(existing));
-        when(userRepository.save(update)).thenAnswer(invocation -> invocation.getArgument(0));
+        when(userRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
         Optional<User> updated = userService.updateUser(update);
 
@@ -76,6 +75,15 @@ class UserServiceTest {
         Optional<User> updated = userService.updateUser(new User());
 
         assertThat(updated).isEmpty();
+        verify(userRepository, never()).findById(any());
+    }
+
+    @Test
+    void unknownUserReturnsEmpty() {
+        User update = new User(1L, "alice", "alice@example.com", "Alice", "Tester", null, 0, "secret");
+        when(userRepository.findById(1L)).thenReturn(Optional.empty());
+
+        assertThat(userService.updateUser(update)).isEmpty();
     }
 
     @Test
@@ -88,4 +96,13 @@ class UserServiceTest {
         verify(userRepository).deleteById(1L);
     }
 
+    @Test
+    void missingUserReturnsFalseAndDoesNotDelete() {
+        when(userRepository.existsById(1L)).thenReturn(false);
+
+        boolean deleted = userService.deleteUser(1L);
+
+        assertThat(deleted).isFalse();
+        verify(userRepository, never()).deleteById(1L);
+    }
 }
