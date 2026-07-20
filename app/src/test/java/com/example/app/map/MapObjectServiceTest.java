@@ -8,6 +8,8 @@ import com.example.app.map.objects.Restaurant;
 import com.example.app.map.objects.RestaurantRepository;
 import com.example.app.map.objects.Sights;
 import com.example.app.map.objects.SightsRepository;
+import com.example.app.security.JwtUtil;
+import com.example.app.user.UserService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -34,6 +36,12 @@ class MapObjectServiceTest {
     @Mock
     private SightsRepository sightsRepository;
 
+    @Mock
+    private UserService userService;
+
+    @Mock
+    private JwtUtil jwtUtil;
+
     @InjectMocks
     private MapObjectService mapObjectService;
 
@@ -53,7 +61,7 @@ class MapObjectServiceTest {
         when(parkRepository.findAll()).thenReturn(List.of(park));
         when(sightsRepository.findAll()).thenReturn(List.of(sight));
 
-        List<? extends MapObjectInterface> mapObjects = mapObjectService.getAllMapObjects();
+        List<? extends MapObjectInterface> mapObjects = mapObjectService.getFilteredMapObjects(null, null, null, null, null);
 
         assertThat(mapObjects).extracting("name").containsExactly("Rathaus", "Cafe", "Park", "Kirche");
     }

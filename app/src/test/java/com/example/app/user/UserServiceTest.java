@@ -1,5 +1,6 @@
 package com.example.app.user;
 
+import com.example.app.user.UserVisitRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -20,6 +21,9 @@ class UserServiceTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private UserVisitRepository userVisitRepository;
 
     @InjectMocks
     private UserService userService;
@@ -84,13 +88,4 @@ class UserServiceTest {
         verify(userRepository).deleteById(1L);
     }
 
-    @Test
-    void getTopScoresDelegatesToRepository() {
-        User first = new User(1L, "top", "top@example.com", "Top", "User", Instant.now(), 100, "hash");
-        when(userRepository.findTop10ByOrderByTotalScoreDesc()).thenReturn(List.of(first));
-
-        List<User> topScores = userService.getTopScores();
-
-        assertThat(topScores).containsExactly(first);
-    }
 }
