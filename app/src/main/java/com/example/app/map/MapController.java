@@ -16,10 +16,10 @@ public class MapController {
   @GetMapping()
   public ResponseEntity<List<? extends MapObjectInterface>> getFilteredMapObjects(@RequestHeader("Authorization") String authHeader,
                                                                                   @RequestParam(required = false) String category,
-                                                                                  @RequestParam(required = false) Boolean open,
+                                                                                  @RequestParam(required = false) Boolean isOpen,
                                                                                   @RequestParam(required = false) Boolean visited,
                                                                                   @RequestParam(required = false) Double rating) {
-    return ResponseEntity.ok(service.getFilteredMapObjects(category, open, visited, rating, authHeader));
+    return ResponseEntity.ok(service.getFilteredMapObjects(category, isOpen, visited, rating, authHeader));
   }
 
 
