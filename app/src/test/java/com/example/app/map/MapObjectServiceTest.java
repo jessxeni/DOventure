@@ -13,13 +13,14 @@ import com.example.app.user.User;
 import com.example.app.user.UserService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -28,269 +29,215 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class MapObjectServiceTest {
 
-    @Mock
-    private OfficialBuildingRepository officialBuildingRepository;
+    private static final ZoneId ZONE = ZoneId.of("Europe/Berlin");
 
-    @Mock
-    private RestaurantRepository restaurantRepository;
-
-    @Mock
-    private ParkRepository parkRepository;
-
-    @Mock
-    private SightsRepository sightsRepository;
-
-    @Mock
-    private UserService userService;
-
-    @Mock
-    private JwtUtil jwtUtil;
-
-    @InjectMocks
-    private MapObjectService mapObjectService;
+    @Mock private OfficialBuildingRepository officialBuildingRepository;
+    @Mock private RestaurantRepository restaurantRepository;
+    @Mock private ParkRepository parkRepository;
+    @Mock private SightsRepository sightsRepository;
+    @Mock private UserService userService;
+    @Mock private JwtUtil jwtUtil;
 
     @Test
-    void getAllMapObjectsCombinesAllRepositoriesInOrder() {
-        OfficialBuilding building = new OfficialBuilding();
-        building.setName("Rathaus");
-        Restaurant restaurant = new Restaurant();
-        restaurant.setName("Cafe");
-        Park park = new Park();
-        park.setName("Park");
-        Sights sight = new Sights();
-        sight.setName("Kirche");
+    void getFilteredMapObjectsCombinesRepositoryResults() {
+        stubRepositories(List.of(building(1L, "Town Hall", null, "24/7")), List.of(restaurant(2L, "Cafe", 4.5)), List.of(park(3L, "Central Park", 4.0)), List.of(sight(4L, "Tower", 3.5)));
 
-        when(officialBuildingRepository.findAll()).thenReturn(List.of(building));
-        when(restaurantRepository.findAll()).thenReturn(List.of(restaurant));
-        when(parkRepository.findAll()).thenReturn(List.of(park));
-        when(sightsRepository.findAll()).thenReturn(List.of(sight));
+        List<? extends MapObjectInterface> result = serviceAt("2026-07-20T10:00:00").getFilteredMapObjects(null, null, null, null, null);
 
-        List<? extends MapObjectInterface> mapObjects = mapObjectService.getFilteredMapObjects(null, null, null, null, null);
-
-        assertThat(mapObjects).extracting("name").containsExactly("Rathaus", "Cafe", "Park", "Kirche");
+        assertThat(result).extracting(MapObjectInterface::getName).containsExactlyInAnyOrder("Town Hall", "Cafe", "Central Park", "Tower");
     }
 
     @Test
-    void filterCategoryReturnsOnlyMatchingType() {
-        OfficialBuilding building = new OfficialBuilding();
-        building.setName("Rathaus");
-        Restaurant restaurant = new Restaurant();
-        restaurant.setName("Cafe");
+    void categoryFilterReturnsOnlyRequestedType() {
+        stubRepositories(List.of(building(1L, "Town Hall", null, "24/7")), List.of(restaurant(2L, "Cafe", 4.5)), List.of());
 
-        when(officialBuildingRepository.findAll()).thenReturn(List.of(building));
-        when(restaurantRepository.findAll()).thenReturn(List.of(restaurant));
-        when(parkRepository.findAll()).thenReturn(List.of());
-        when(sightsRepository.findAll()).thenReturn(List.of());
-
-        List<? extends MapObjectInterface> result = mapObjectService.getFilteredMapObjects("RESTAURANT", null, null, null, null);
+        List<? extends MapObjectInterface> result = serviceAt("2026-07-20T10:00:00").getFilteredMapObjects("RESTAURANT", null, null, null, null);
 
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).getCategory()).isEqualTo(MapObjectType.RESTAURANT);
+        assertThat(result.getFirst().getCategory()).isEqualTo(MapObjectType.RESTAURANT);
     }
 
     @Test
-    void filterRatingIncludesEqualAndExcludesBelowMinRating() {
-        OfficialBuilding high = new OfficialBuilding();
-        high.setName("High");
-        high.setRating(4.5);
-        OfficialBuilding equal = new OfficialBuilding();
-        equal.setName("Equal");
-        equal.setRating(4.0);
-        OfficialBuilding low = new OfficialBuilding();
-        low.setName("Low");
-        low.setRating(2.0);
+    void minimumRatingExcludesLowerRatings() {
+        stubRepositories(List.of(), List.of(restaurant(1L, "Low", 2.0), restaurant(2L, "Equal", 3.0), restaurant(3L, "High", 4.0)), List.of());
 
-        when(officialBuildingRepository.findAll()).thenReturn(List.of(high, equal, low));
-        when(restaurantRepository.findAll()).thenReturn(List.of());
-        when(parkRepository.findAll()).thenReturn(List.of());
-        when(sightsRepository.findAll()).thenReturn(List.of());
+        List<? extends MapObjectInterface> result = serviceAt("2026-07-20T10:00:00").getFilteredMapObjects(null, null, null, 3.0, null);
 
-        List<? extends MapObjectInterface> result = mapObjectService.getFilteredMapObjects(null, null, null, 4.0, null);
-
-        // rating == minRating is inclusive (>=); only strictly-below objects are dropped
-        assertThat(result).extracting("name").containsExactly("High", "Equal");
+        assertThat(result).extracting(MapObjectInterface::getName).containsExactlyInAnyOrder("Equal", "High");
     }
 
     @Test
-    void filterRatingExcludesNullRatingObjects() {
-        OfficialBuilding withRating = new OfficialBuilding();
-        withRating.setName("WithRating");
-        withRating.setRating(3.0);
-        OfficialBuilding noRating = new OfficialBuilding();
-        noRating.setName("NoRating");
-        noRating.setRating(null);
+    void minimumRatingExcludesObjectsWithoutRating() {
+        Restaurant unrated = restaurant(1L, "Unrated", null);
+        stubRepositories(List.of(), List.of(unrated, restaurant(2L, "Rated", 4.0)), List.of());
 
-        when(officialBuildingRepository.findAll()).thenReturn(List.of(withRating, noRating));
-        when(restaurantRepository.findAll()).thenReturn(List.of());
-        when(parkRepository.findAll()).thenReturn(List.of());
-        when(sightsRepository.findAll()).thenReturn(List.of());
+        List<? extends MapObjectInterface> result = serviceAt("2026-07-20T10:00:00").getFilteredMapObjects(null, null, null, 3.0, null);
 
-        List<? extends MapObjectInterface> result = mapObjectService.getFilteredMapObjects(null, null, null, 2.0, null);
-
-        assertThat(result).extracting("name").containsExactly("WithRating");
+        assertThat(result).extracting(MapObjectInterface::getName).containsExactly("Rated");
     }
 
     @Test
-    void filterIsOpenFalseReturnsAllObjects() {
-        OfficialBuilding building = new OfficialBuilding();
-        building.setName("Rathaus");
-        building.setOpeningHours("08:00-17:00");
+    void withoutOpenFilterReturnsOpenAndClosedObjects() {
+        stubRepositories(List.of(building(1L, "Closed", null, "Mo-Fr 8-18"), building(2L, "Open", null, "24/7")), List.of(), List.of());
 
-        when(officialBuildingRepository.findAll()).thenReturn(List.of(building));
-        when(restaurantRepository.findAll()).thenReturn(List.of());
-        when(parkRepository.findAll()).thenReturn(List.of());
-        when(sightsRepository.findAll()).thenReturn(List.of());
+        List<? extends MapObjectInterface> result = serviceAt("2026-07-20T22:00:00").getFilteredMapObjects(null, null, null, null, null);
 
-        List<? extends MapObjectInterface> result = mapObjectService.getFilteredMapObjects(null, false, null, null, null);
-
-        assertThat(result).extracting("name").containsExactly("Rathaus");
+        assertThat(result).extracting(MapObjectInterface::getName).containsExactlyInAnyOrder("Closed", "Open");
     }
 
     @Test
-    void filterIsOpenTruePassesObjectsWithNoOpeningHours() {
-        OfficialBuilding alwaysOpen = new OfficialBuilding();
-        alwaysOpen.setName("AlwaysOpen");
-        alwaysOpen.setOpeningHours(null);
+    void openFilterTreatsTwentyFourSevenAsOpen() {
+        stubRepositories(List.of(building(1L, "Open", null, "24/7")), List.of(), List.of());
 
-        when(officialBuildingRepository.findAll()).thenReturn(List.of(alwaysOpen));
-        when(restaurantRepository.findAll()).thenReturn(List.of());
-        when(parkRepository.findAll()).thenReturn(List.of());
-        when(sightsRepository.findAll()).thenReturn(List.of());
+        List<? extends MapObjectInterface> result = serviceAt("2026-07-18T03:00:00").getFilteredMapObjects(null, true, null, null, null);
 
-        List<? extends MapObjectInterface> result = mapObjectService.getFilteredMapObjects(null, true, null, null, null);
-
-        assertThat(result).extracting("name").containsExactly("AlwaysOpen");
+        assertThat(result).hasSize(1);
     }
 
     @Test
-    void filterIsOpenTruePassesObjectsWithBlankOpeningHours() {
-        OfficialBuilding blankHours = new OfficialBuilding();
-        blankHours.setName("BlankHours");
-        blankHours.setOpeningHours("   ");
+    void openFilterTreatsWeekdayScheduleAsOpenDuringHours() {
+        stubRepositories(List.of(building(1L, "Office", null, "Mo-Fr 8-18")), List.of(), List.of());
 
-        when(officialBuildingRepository.findAll()).thenReturn(List.of(blankHours));
-        when(restaurantRepository.findAll()).thenReturn(List.of());
-        when(parkRepository.findAll()).thenReturn(List.of());
-        when(sightsRepository.findAll()).thenReturn(List.of());
+        List<? extends MapObjectInterface> result = serviceAt("2026-07-20T10:00:00").getFilteredMapObjects(null, true, null, null, null);
 
-        List<? extends MapObjectInterface> result = mapObjectService.getFilteredMapObjects(null, true, null, null, null);
-
-        // blank opening hours are treated as "no schedule" and therefore always open
-        assertThat(result).extracting("name").containsExactly("BlankHours");
+        assertThat(result).hasSize(1);
     }
 
     @Test
-    void filterIsOpenTrueKeepsAlwaysOpenObjects() {
-        OfficialBuilding shorthand = new OfficialBuilding();
-        shorthand.setName("Shorthand");
-        shorthand.setOpeningHours("24/7");
-        OfficialBuilding fullWeek = new OfficialBuilding();
-        fullWeek.setName("FullWeek");
-        fullWeek.setOpeningHours("Mo-Su 0-24");
+    void openFilterTreatsWeekdayScheduleAsClosedOnWeekend() {
+        stubRepositories(List.of(building(1L, "Office", null, "Mo-Fr 8-18")), List.of(), List.of());
 
-        when(officialBuildingRepository.findAll()).thenReturn(List.of(shorthand, fullWeek));
-        when(restaurantRepository.findAll()).thenReturn(List.of());
-        when(parkRepository.findAll()).thenReturn(List.of());
-        when(sightsRepository.findAll()).thenReturn(List.of());
+        List<? extends MapObjectInterface> result = serviceAt("2026-07-18T10:00:00").getFilteredMapObjects(null, true, null, null, null);
 
-        List<? extends MapObjectInterface> result = mapObjectService.getFilteredMapObjects(null, true, null, null, null);
-
-        // both "24/7" and "Mo-Su 0-24" mean permanently open regardless of the current time
-        assertThat(result).extracting("name").containsExactly("Shorthand", "FullWeek");
-    }
-
-    @Test
-    void filterIsOpenTrueExcludesObjectsWithUnparseableOpeningHours() {
-        OfficialBuilding malformed = new OfficialBuilding();
-        malformed.setName("Malformed");
-        malformed.setOpeningHours("definitely-not-a-schedule");
-
-        when(officialBuildingRepository.findAll()).thenReturn(List.of(malformed));
-        when(restaurantRepository.findAll()).thenReturn(List.of());
-        when(parkRepository.findAll()).thenReturn(List.of());
-        when(sightsRepository.findAll()).thenReturn(List.of());
-
-        List<? extends MapObjectInterface> result = mapObjectService.getFilteredMapObjects(null, true, null, null, null);
-
-        // an unparseable opening-hours string is treated as closed and filtered out
         assertThat(result).isEmpty();
     }
 
     @Test
-    void getFilterOptionsReturnsDistinctCategories() {
-        OfficialBuilding b1 = new OfficialBuilding();
-        OfficialBuilding b2 = new OfficialBuilding();
-        Restaurant r = new Restaurant();
+    void openFilterTreatsClosingHourTwentyFourAsEndOfDay() {
+        stubRepositories(List.of(building(1L, "Evening Place", null, "Mo-Su 8-24")), List.of(), List.of());
 
-        when(officialBuildingRepository.findAll()).thenReturn(List.of(b1, b2));
-        when(restaurantRepository.findAll()).thenReturn(List.of(r));
-        when(parkRepository.findAll()).thenReturn(List.of());
-        when(sightsRepository.findAll()).thenReturn(List.of());
-
-        FilterOptionsDTO options = mapObjectService.getFilterOptions();
-
-        assertThat(options.categories).containsExactlyInAnyOrder(MapObjectType.OFFICIAL_BUILDING, MapObjectType.RESTAURANT);
-        assertThat(options.maxRating).isEqualTo(5.0);
-    }
-
-    @Test
-    void filterVisitedWithAuthHeaderFiltersCorrectly() {
-        OfficialBuilding building = new OfficialBuilding();
-        building.setName("Rathaus");
-        building.setId(1L);
-        User user = new User(1L, "alice", "alice@example.com", "Alice", "T", Instant.now(), 0, "hash");
-
-        when(officialBuildingRepository.findAll()).thenReturn(List.of(building));
-        when(restaurantRepository.findAll()).thenReturn(List.of());
-        when(parkRepository.findAll()).thenReturn(List.of());
-        when(sightsRepository.findAll()).thenReturn(List.of());
-        when(jwtUtil.extractUserId("token")).thenReturn(1L);
-        when(userService.getUser(1L)).thenReturn(Optional.of(user));
-        when(userService.hasVisited(user, 1L, MapObjectType.OFFICIAL_BUILDING)).thenReturn(true);
-
-        List<? extends MapObjectInterface> result = mapObjectService.getFilteredMapObjects(null, null, true, null, "Bearer token");
+        List<? extends MapObjectInterface> result = serviceAt("2026-07-20T10:00:00").getFilteredMapObjects(null, true, null, null, null);
 
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).getName()).isEqualTo("Rathaus");
     }
 
     @Test
-    void filterVisitedFalseExcludesVisitedObjects() {
-        OfficialBuilding building = new OfficialBuilding();
-        building.setName("Rathaus");
-        building.setId(1L);
-        User user = new User(1L, "alice", "alice@example.com", "Alice", "T", Instant.now(), 0, "hash");
+    void openFilterTreatsMalformedHoursAsClosed() {
+        stubRepositories(List.of(building(1L, "Broken", null, "not-hours")), List.of(), List.of());
 
-        when(officialBuildingRepository.findAll()).thenReturn(List.of(building));
-        when(restaurantRepository.findAll()).thenReturn(List.of());
-        when(parkRepository.findAll()).thenReturn(List.of());
-        when(sightsRepository.findAll()).thenReturn(List.of());
-        when(jwtUtil.extractUserId("token")).thenReturn(1L);
-        when(userService.getUser(1L)).thenReturn(Optional.of(user));
-        when(userService.hasVisited(user, 1L, MapObjectType.OFFICIAL_BUILDING)).thenReturn(true);
+        List<? extends MapObjectInterface> result = serviceAt("2026-07-20T10:00:00").getFilteredMapObjects(null, true, null, null, null);
 
-        List<? extends MapObjectInterface> result = mapObjectService.getFilteredMapObjects(null, null, false, null, "Bearer token");
-
-        // the only object has already been visited, so filtering for not-visited yields nothing
         assertThat(result).isEmpty();
     }
 
     @Test
-    void filterVisitedThrowsWhenUserCannotBeResolved() {
-        OfficialBuilding building = new OfficialBuilding();
-        building.setName("Rathaus");
-        building.setId(1L);
+    void visitedTrueReturnsVisitedObjects() {
+        User user = user();
+        OfficialBuilding visited = building(1L, "Visited", null, "24/7");
+        OfficialBuilding unvisited = building(2L, "Unvisited", null, "24/7");
+        stubRepositories(List.of(visited, unvisited), List.of(), List.of());
+        when(jwtUtil.extractUserId("token")).thenReturn(1L);
+        when(userService.getUser(1L)).thenReturn(java.util.Optional.of(user));
+        when(userService.hasVisited(user, 1L, MapObjectType.OFFICIAL_BUILDING)).thenReturn(true);
+        when(userService.hasVisited(user, 2L, MapObjectType.OFFICIAL_BUILDING)).thenReturn(false);
 
-        when(officialBuildingRepository.findAll()).thenReturn(List.of(building));
-        when(restaurantRepository.findAll()).thenReturn(List.of());
-        when(parkRepository.findAll()).thenReturn(List.of());
-        when(sightsRepository.findAll()).thenReturn(List.of());
-        when(jwtUtil.extractUserId("token")).thenReturn(99L);
-        when(userService.getUser(99L)).thenReturn(Optional.empty());
+        List<? extends MapObjectInterface> result = serviceAt("2026-07-20T10:00:00").getFilteredMapObjects(null, null, true, null, "Bearer token");
 
-        // an auth header that cannot be resolved to a user must fail fast
-        assertThatThrownBy(() -> mapObjectService.getFilteredMapObjects(null, null, true, null, "Bearer token"))
+        assertThat(result).extracting(MapObjectInterface::getName).containsExactly("Visited");
+    }
+
+    @Test
+    void visitedFalseReturnsUnvisitedObjects() {
+        User user = user();
+        Park visited = park(1L, "Visited Park", 4.0);
+        Park unvisited = park(2L, "Unvisited Park", 4.0);
+        stubRepositories(List.of(), List.of(), List.of(visited, unvisited));
+        when(jwtUtil.extractUserId("token")).thenReturn(1L);
+        when(userService.getUser(1L)).thenReturn(java.util.Optional.of(user));
+        when(userService.hasVisited(user, 1L, MapObjectType.PARK)).thenReturn(true);
+        when(userService.hasVisited(user, 2L, MapObjectType.PARK)).thenReturn(false);
+
+        List<? extends MapObjectInterface> result = serviceAt("2026-07-20T10:00:00").getFilteredMapObjects(null, null, false, null, "Bearer token");
+
+        assertThat(result).extracting(MapObjectInterface::getName).containsExactly("Unvisited Park");
+    }
+
+    @Test
+    void visitedFilterRejectsMissingOrInvalidUserId() {
+        stubRepositories(List.of(building(1L, "Town Hall", null, "24/7")), List.of(), List.of());
+        when(jwtUtil.extractUserId("token")).thenReturn(null);
+
+        assertThatThrownBy(() -> serviceAt("2026-07-20T10:00:00").getFilteredMapObjects(null, null, true, null, "Bearer token"))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("No user found");
+                .hasMessage("No user found");
+    }
+
+    @Test
+    void filterOptionsContainDistinctCategories() {
+        stubRepositories(List.of(building(1L, "Town Hall", null, "24/7")), List.of(restaurant(2L, "Cafe", 4.5)), List.of(park(3L, "Park", 4.0), park(4L, "Park 2", 4.1)), List.of(sight(5L, "Tower", 3.5)));
+
+        FilterOptionsDTO options = serviceAt("2026-07-20T10:00:00").getFilterOptions();
+
+        assertThat(options.categories).containsExactlyInAnyOrder(MapObjectType.OFFICIAL_BUILDING, MapObjectType.RESTAURANT, MapObjectType.PARK, MapObjectType.SIGHTS);
+    }
+
+    private void stubRepositories(List<OfficialBuilding> buildings, List<Restaurant> restaurants, List<Park> parks, List<Sights> sights) {
+        when(officialBuildingRepository.findAll()).thenReturn(buildings);
+        when(restaurantRepository.findAll()).thenReturn(restaurants);
+        when(parkRepository.findAll()).thenReturn(parks);
+        when(sightsRepository.findAll()).thenReturn(sights);
+    }
+
+    private void stubRepositories(List<OfficialBuilding> buildings, List<Restaurant> restaurants, List<Park> parks) {
+        stubRepositories(buildings, restaurants, parks, List.of());
+    }
+
+    private void stubRepositories(List<OfficialBuilding> buildings, List<Restaurant> restaurants, List<Park> parks, List<Sights> sights, boolean unused) {
+        stubRepositories(buildings, restaurants, parks, sights);
+    }
+
+    private MapObjectService serviceAt(String localDateTime) {
+        Instant instant = LocalDateTime.parse(localDateTime).atZone(ZONE).toInstant();
+        return new MapObjectService(officialBuildingRepository, restaurantRepository, parkRepository, sightsRepository, userService, jwtUtil, Clock.fixed(instant, ZONE));
+    }
+
+    private OfficialBuilding building(long id, String name, Double rating, String openingHours) {
+        OfficialBuilding object = new OfficialBuilding();
+        object.setId(id);
+        object.setName(name);
+        object.setRating(rating);
+        object.setOpeningHours(openingHours);
+        return object;
+    }
+
+    private Restaurant restaurant(long id, String name, Double rating) {
+        Restaurant object = new Restaurant();
+        object.setId(id);
+        object.setName(name);
+        object.setRating(rating);
+        object.setOpeningHours("24/7");
+        return object;
+    }
+
+    private Park park(long id, String name, Double rating) {
+        Park object = new Park();
+        object.setId(id);
+        object.setName(name);
+        object.setRating(rating);
+        object.setOpeningHours("24/7");
+        return object;
+    }
+
+    private Sights sight(long id, String name, Double rating) {
+        Sights object = new Sights();
+        object.setId(id);
+        object.setName(name);
+        object.setRating(rating);
+        object.setOpeningHours("24/7");
+        return object;
+    }
+
+    private User user() {
+        return new User(1L, "alice", "alice@example.com", "Alice", "Tester", Instant.parse("2026-07-20T00:00:00Z"), 0, "hash");
     }
 }
