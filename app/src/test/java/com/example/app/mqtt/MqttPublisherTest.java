@@ -1,5 +1,6 @@
 package com.example.app.mqtt;
 
+import com.example.app.map.MapObjectType;
 import com.example.app.score.LocationVisitEvent;
 import com.example.app.user.User;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -26,7 +27,7 @@ class MqttPublisherTest {
     void onLocationVisitedPublishesEventAsJson() throws Exception {
         MqttPublisher publisher = new MqttPublisher(mqttGateway);
         User user = new User(7L, "alice", "alice@example.com", "Alice", "Tester", Instant.parse("2026-07-20T00:00:00Z"), 0, "hash");
-        LocationVisitEvent event = new LocationVisitEvent(user, 42L, "PARK", 10);
+        LocationVisitEvent event = new LocationVisitEvent(user, 42L, MapObjectType.PARK, 10);
 
         publisher.onLocationVisited(event);
 
@@ -47,10 +48,10 @@ class MqttPublisherTest {
     }
 
     @Test
-    void onLocationVisitedPreservesSpecialCharactersInPayload() throws Exception {
+    void onLocationVisitedSerializesMapObjectTypeAsEnumName() throws Exception {
         MqttPublisher publisher = new MqttPublisher(mqttGateway);
         User user = new User(3L, "bob", "bob@example.com", "Bob", "Tester", Instant.parse("2026-07-20T00:00:00Z"), 0, "hash");
-        LocationVisitEvent event = new LocationVisitEvent(user, 99L, "Bürgerbüro & Café", 5);
+        LocationVisitEvent event = new LocationVisitEvent(user, 99L, MapObjectType.OFFICIAL_BUILDING, 5);
 
         publisher.onLocationVisited(event);
 
@@ -66,7 +67,7 @@ class MqttPublisherTest {
         );
         assertThat(payload).containsEntry("userId", 3)
                 .containsEntry("mapObjectId", 99)
-                .containsEntry("mapObjectType", "Bürgerbüro & Café")
+                .containsEntry("mapObjectType", "OFFICIAL_BUILDING")
                 .containsEntry("points", 5);
     }
 }

@@ -1,5 +1,6 @@
 package com.example.app.score;
 
+import com.example.app.map.MapObjectType;
 import com.example.app.user.User;
 import com.example.app.user.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -37,9 +38,9 @@ class LocationVisitServiceTest {
         User user = new User(1L, "alice", "alice@example.com", "Alice", "Tester", null, 0, "hash");
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
 
-        service().visitLocation(1L, 5L, "PARK", 20);
+        service().visitLocation(1L, 5L, MapObjectType.PARK, 20);
 
-        LocationVisitEvent expected = new LocationVisitEvent(user, 5L, "PARK", 20);
+        LocationVisitEvent expected = new LocationVisitEvent(user, 5L, MapObjectType.PARK, 20);
         verify(observer1).onLocationVisited(expected);
         verify(observer2).onLocationVisited(expected);
     }
@@ -48,7 +49,7 @@ class LocationVisitServiceTest {
     void visitLocationUnknownUserThrowsAndDoesNotNotifyObservers() {
         when(userRepository.findById(99L)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> service().visitLocation(99L, 1L, "PARK", 10))
+        assertThatThrownBy(() -> service().visitLocation(99L, 1L, MapObjectType.PARK, 10))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("99");
 

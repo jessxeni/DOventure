@@ -74,7 +74,7 @@ class MapControllerTest {
     @Test
     void getFilterOptionsReturnsCategoriesAndMaxRating() throws Exception {
         FilterOptionsDTO dto = new FilterOptionsDTO();
-        dto.categories = List.of("PARK", "RESTAURANT");
+        dto.categories = List.of(MapObjectType.PARK, MapObjectType.RESTAURANT);
         dto.maxRating = 5.0;
         when(service.getFilterOptions()).thenReturn(dto);
 

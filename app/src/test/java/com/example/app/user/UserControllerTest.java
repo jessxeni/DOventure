@@ -42,10 +42,10 @@ class UserControllerTest {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody().getToken()).isEqualTo("jwt-token");
-        assertThat(response.getBody().getUserId()).isEqualTo(7L);
-        assertThat(response.getBody().getUsername()).isEqualTo("alice");
-        assertThat(response.getBody().getEmail()).isEqualTo("alice@example.com");
+        assertThat(response.getBody().token()).isEqualTo("jwt-token");
+        assertThat(response.getBody().userId()).isEqualTo(7L);
+        assertThat(response.getBody().username()).isEqualTo("alice");
+        assertThat(response.getBody().email()).isEqualTo("alice@example.com");
         verify(jwtUtil).generateToken("alice", 7L);
     }
 

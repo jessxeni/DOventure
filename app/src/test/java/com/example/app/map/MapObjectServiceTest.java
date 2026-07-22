@@ -82,10 +82,10 @@ class MapObjectServiceTest {
         when(parkRepository.findAll()).thenReturn(List.of());
         when(sightsRepository.findAll()).thenReturn(List.of());
 
-        List<? extends MapObjectInterface> result = mapObjectService.getFilteredMapObjects("Restaurant", null, null, null, null);
+        List<? extends MapObjectInterface> result = mapObjectService.getFilteredMapObjects("RESTAURANT", null, null, null, null);
 
         assertThat(result).hasSize(1);
-        assertThat(result.get(0).getCategory()).isEqualTo("RESTAURANT");
+        assertThat(result.get(0).getCategory()).isEqualTo(MapObjectType.RESTAURANT);
     }
 
     @Test
@@ -229,7 +229,7 @@ class MapObjectServiceTest {
 
         FilterOptionsDTO options = mapObjectService.getFilterOptions();
 
-        assertThat(options.categories).containsExactlyInAnyOrder("OFFICIAL_BUILDING", "RESTAURANT");
+        assertThat(options.categories).containsExactlyInAnyOrder(MapObjectType.OFFICIAL_BUILDING, MapObjectType.RESTAURANT);
         assertThat(options.maxRating).isEqualTo(5.0);
     }
 
@@ -246,7 +246,7 @@ class MapObjectServiceTest {
         when(sightsRepository.findAll()).thenReturn(List.of());
         when(jwtUtil.extractUserId("token")).thenReturn(1L);
         when(userService.getUser(1L)).thenReturn(Optional.of(user));
-        when(userService.hasVisited(user, 1L, "OFFICIAL_BUILDING")).thenReturn(true);
+        when(userService.hasVisited(user, 1L, MapObjectType.OFFICIAL_BUILDING)).thenReturn(true);
 
         List<? extends MapObjectInterface> result = mapObjectService.getFilteredMapObjects(null, null, true, null, "Bearer token");
 
@@ -267,7 +267,7 @@ class MapObjectServiceTest {
         when(sightsRepository.findAll()).thenReturn(List.of());
         when(jwtUtil.extractUserId("token")).thenReturn(1L);
         when(userService.getUser(1L)).thenReturn(Optional.of(user));
-        when(userService.hasVisited(user, 1L, "OFFICIAL_BUILDING")).thenReturn(true);
+        when(userService.hasVisited(user, 1L, MapObjectType.OFFICIAL_BUILDING)).thenReturn(true);
 
         List<? extends MapObjectInterface> result = mapObjectService.getFilteredMapObjects(null, null, false, null, "Bearer token");
 
