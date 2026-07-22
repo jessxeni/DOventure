@@ -11,7 +11,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.DayOfWeek;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -44,7 +48,14 @@ class ScoreServiceTest {
 
         assertThat(result.getTotalScore()).isEqualTo(30);
         verify(userRepository).save(user);
-        verify(userVisitRepository).save(any(UserVisit.class));
+
+        ArgumentCaptor<UserVisit> visitCaptor = ArgumentCaptor.forClass(UserVisit.class);
+        verify(userVisitRepository).save(visitCaptor.capture());
+        UserVisit savedVisit = visitCaptor.getValue();
+        assertThat(savedVisit.getUser()).isSameAs(user);
+        assertThat(savedVisit.getMapObjectId()).isEqualTo(5L);
+        assertThat(savedVisit.getMapObjectType()).isEqualTo("PARK");
+        assertThat(savedVisit.getPointsEarned()).isEqualTo(20);
     }
 
     @Test
@@ -58,6 +69,7 @@ class ScoreServiceTest {
 
         assertThat(result.getTotalScore()).isEqualTo(10);
         verify(userRepository, never()).save(any());
+        verify(userVisitRepository, never()).save(any());
     }
 
     @Test
@@ -70,7 +82,14 @@ class ScoreServiceTest {
 
         User result = scoreService.addScoreToUser(user, 1L, "SIGHTS", 15);
 
+        // a null starting score is treated as 0 before the points are added
         assertThat(result.getTotalScore()).isEqualTo(15);
+        verify(userRepository).save(user);
+
+        ArgumentCaptor<UserVisit> visitCaptor = ArgumentCaptor.forClass(UserVisit.class);
+        verify(userVisitRepository).save(visitCaptor.capture());
+        assertThat(visitCaptor.getValue().getPointsEarned()).isEqualTo(15);
+        assertThat(visitCaptor.getValue().getMapObjectType()).isEqualTo("SIGHTS");
     }
 
     @Test
@@ -112,6 +131,22 @@ class ScoreServiceTest {
     }
 
     @Test
+    void getMyScoreRanksUserBehindEveryoneWhenNotInList() {
+        User first = new User(1L, "top", "top@example.com", "Top", "T", Instant.now(), 100, "hash");
+        User second = new User(2L, "mid", "mid@example.com", "Mid", "T", Instant.now(), 50, "hash");
+        User ghost = new User(3L, "ghost", "ghost@example.com", "Ghost", "T", Instant.now(), 0, "hash");
+        when(userRepository.findAllByOrderByTotalScoreDesc()).thenReturn(List.of(first, second));
+        when(userRepository.findById(3L)).thenReturn(Optional.of(ghost));
+
+        ScoreService.MyScoreResponse response = scoreService.getMyScore(3L);
+
+        // a user missing from the ranking list is placed after all ranked users
+        assertThat(response.rank()).isEqualTo(3);
+        assertThat(response.score()).isEqualTo(0);
+        assertThat(response.totalUsers()).isEqualTo(2);
+    }
+
+    @Test
     void getTopLeaderboardReturnsSortedEntries() {
         User first = new User(1L, "alpha", "a@example.com", "Alpha", "T", Instant.now(), 200, "hash");
         User second = new User(2L, "beta", "b@example.com", "Beta", "T", Instant.now(), 100, "hash");
@@ -124,6 +159,25 @@ class ScoreServiceTest {
         assertThat(leaderboard.get(0).username()).isEqualTo("alpha");
         assertThat(leaderboard.get(0).score()).isEqualTo(200);
         assertThat(leaderboard.get(1).rank()).isEqualTo(2);
+    }
+
+    @Test
+    void getTopLeaderboardLimitsToTenEntries() {
+        List<User> users = new ArrayList<>();
+        for (int i = 0; i < 12; i++) {
+            long id = i + 1;
+            users.add(new User(id, "user" + id, "user" + id + "@example.com", "User", "T", Instant.now(), 120 - i, "hash"));
+        }
+        when(userRepository.findAllByOrderByTotalScoreDesc()).thenReturn(users);
+
+        List<LeaderboardEntry> leaderboard = scoreService.getTopLeaderboard();
+
+        // only the top 10 users are returned even though more exist
+        assertThat(leaderboard).hasSize(10);
+        assertThat(leaderboard.get(0).rank()).isEqualTo(1);
+        assertThat(leaderboard.get(0).username()).isEqualTo("user1");
+        assertThat(leaderboard.get(9).rank()).isEqualTo(10);
+        assertThat(leaderboard.get(9).username()).isEqualTo("user10");
     }
 
     @Test
@@ -146,7 +200,15 @@ class ScoreServiceTest {
 
         scoreService.onLocationVisited(new LocationVisitEvent(user, 3L, "RESTAURANT", 10));
 
+        assertThat(user.getTotalScore()).isEqualTo(10);
         verify(userRepository).save(user);
+
+        ArgumentCaptor<UserVisit> visitCaptor = ArgumentCaptor.forClass(UserVisit.class);
+        verify(userVisitRepository).save(visitCaptor.capture());
+        UserVisit savedVisit = visitCaptor.getValue();
+        assertThat(savedVisit.getMapObjectId()).isEqualTo(3L);
+        assertThat(savedVisit.getMapObjectType()).isEqualTo("RESTAURANT");
+        assertThat(savedVisit.getPointsEarned()).isEqualTo(10);
     }
 
     @Test
@@ -164,5 +226,42 @@ class ScoreServiceTest {
         assertThat(leaderboard.get(0).username()).isEqualTo("alice");
         assertThat(leaderboard.get(0).score()).isEqualTo(30);
         assertThat(leaderboard.get(0).rank()).isEqualTo(1);
+    }
+
+    @Test
+    void getWeeklyLeaderboardRanksUsersByAggregatedScoreDescending() {
+        User alice = new User(1L, "alice", "alice@example.com", "Alice", "T", Instant.now(), 0, "hash");
+        User bob = new User(2L, "bob", "bob@example.com", "Bob", "T", Instant.now(), 0, "hash");
+
+        UserVisit a1 = new UserVisit(null, alice, 1L, "PARK", 10, Instant.now());
+        UserVisit b1 = new UserVisit(null, bob, 2L, "RESTAURANT", 30, Instant.now());
+        UserVisit b2 = new UserVisit(null, bob, 3L, "SIGHTS", 20, Instant.now());
+
+        when(userVisitRepository.findByVisitedAtAfter(any(Instant.class))).thenReturn(List.of(a1, b1, b2));
+
+        List<LeaderboardEntry> leaderboard = scoreService.getWeeklyLeaderboard();
+
+        assertThat(leaderboard).hasSize(2);
+        assertThat(leaderboard.get(0).username()).isEqualTo("bob");
+        assertThat(leaderboard.get(0).score()).isEqualTo(50);
+        assertThat(leaderboard.get(0).rank()).isEqualTo(1);
+        assertThat(leaderboard.get(1).username()).isEqualTo("alice");
+        assertThat(leaderboard.get(1).score()).isEqualTo(10);
+        assertThat(leaderboard.get(1).rank()).isEqualTo(2);
+    }
+
+    @Test
+    void getWeeklyLeaderboardQueriesVisitsSinceStartOfCurrentWeek() {
+        when(userVisitRepository.findByVisitedAtAfter(any(Instant.class))).thenReturn(List.of());
+
+        scoreService.getWeeklyLeaderboard();
+
+        Instant expectedStartOfWeek = LocalDate.now(ZoneOffset.UTC)
+                .with(DayOfWeek.MONDAY)
+                .atStartOfDay(ZoneOffset.UTC)
+                .toInstant();
+        ArgumentCaptor<Instant> sinceCaptor = ArgumentCaptor.forClass(Instant.class);
+        verify(userVisitRepository).findByVisitedAtAfter(sinceCaptor.capture());
+        assertThat(sinceCaptor.getValue()).isEqualTo(expectedStartOfWeek);
     }
 }

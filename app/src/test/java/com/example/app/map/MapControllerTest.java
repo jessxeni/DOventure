@@ -1,17 +1,27 @@
 package com.example.app.map;
 
 import com.example.app.map.objects.Park;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @ExtendWith(MockitoExtension.class)
 class MapControllerTest {
@@ -22,30 +32,57 @@ class MapControllerTest {
     @InjectMocks
     private MapController mapController;
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    @Test
-    void getFilteredMapObjectsReturnsOk() {
-        Park park = new Park();
-        park.setName("Stadtpark");
-        when((List) service.getFilteredMapObjects(null, null, null, null, "Bearer token"))
-                .thenReturn(List.of(park));
+    private MockMvc mockMvc;
 
-        var response = mapController.getFilteredMapObjects("Bearer token", null, null, null, null);
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody()).hasSize(1);
+    @BeforeEach
+    void setUp() {
+        mockMvc = MockMvcBuilders.standaloneSetup(mapController).build();
     }
 
     @Test
-    void getFilterOptionsReturnsOk() {
+    void getFilteredMapObjectsForwardsQueryParamsAndReturnsJsonBody() throws Exception {
+        Park park = new Park();
+        park.setName("Stadtpark");
+        park.setRating(4.2);
+        doReturn(List.of(park)).when(service)
+                .getFilteredMapObjects("PARK", true, false, 3.0, "Bearer token");
+
+        mockMvc.perform(get("/map")
+                        .header("Authorization", "Bearer token")
+                        .param("category", "PARK")
+                        .param("open", "true")
+                        .param("visited", "false")
+                        .param("rating", "3.0"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("application/json"))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].name").value("Stadtpark"))
+                .andExpect(jsonPath("$[0].rating").value(4.2))
+                .andExpect(jsonPath("$[0].category").value("PARK"));
+
+        verify(service).getFilteredMapObjects("PARK", true, false, 3.0, "Bearer token");
+    }
+
+    @Test
+    void getFilteredMapObjectsRequiresAuthorizationHeader() throws Exception {
+        mockMvc.perform(get("/map"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(service);
+    }
+
+    @Test
+    void getFilterOptionsReturnsCategoriesAndMaxRating() throws Exception {
         FilterOptionsDTO dto = new FilterOptionsDTO();
         dto.categories = List.of("PARK", "RESTAURANT");
         dto.maxRating = 5.0;
         when(service.getFilterOptions()).thenReturn(dto);
 
-        var response = mapController.getFilterOptions();
-
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody().categories).containsExactly("PARK", "RESTAURANT");
+        mockMvc.perform(get("/map/filter-options"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("application/json"))
+                .andExpect(jsonPath("$.categories", hasSize(2)))
+                .andExpect(jsonPath("$.categories", containsInAnyOrder("PARK", "RESTAURANT")))
+                .andExpect(jsonPath("$.maxRating").value(5.0));
     }
 }

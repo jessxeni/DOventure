@@ -5,6 +5,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.time.Instant;
 import java.util.Optional;
@@ -40,6 +41,19 @@ class UserServiceTest {
     }
 
     @Test
+    void createUserDoesNotHashBlankPassword() {
+        User input = new User(null, "bob", "bob@example.com", "Bob", "Builder", null, 0, "   ");
+        when(userRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        User created = userService.createUser(input);
+
+        // a blank password is left untouched (no BCrypt hashing)
+        assertThat(created.getCreatedAt()).isNotNull();
+        assertThat(created.getPassword()).isEqualTo("   ");
+        assertThat(created.getPassword()).doesNotStartWith("$2");
+    }
+
+    @Test
     void updateUserKeepsCreatedAtAndPasswordWhenNotProvided() {
         Instant originalCreatedAt = Instant.parse("2026-01-01T12:00:00Z");
         User existing = new User(1L, "old", "old@example.com", "Old", "User", originalCreatedAt, 10, "hashed-password");
@@ -53,6 +67,12 @@ class UserServiceTest {
         assertThat(updated).isPresent();
         assertThat(updated.get().getCreatedAt()).isEqualTo(originalCreatedAt);
         assertThat(updated.get().getPassword()).isEqualTo("hashed-password");
+        // the remaining fields from the update payload must be persisted
+        assertThat(updated.get().getUsername()).isEqualTo("new");
+        assertThat(updated.get().getEmail()).isEqualTo("new@example.com");
+        assertThat(updated.get().getFirstName()).isEqualTo("New");
+        assertThat(updated.get().getLastName()).isEqualTo("User");
+        assertThat(updated.get().getTotalScore()).isEqualTo(25);
     }
 
     @Test
@@ -67,7 +87,10 @@ class UserServiceTest {
 
         assertThat(updated).isPresent();
         assertThat(updated.get().getPassword()).isNotEqualTo("new-secret");
+        assertThat(updated.get().getPassword()).isNotEqualTo("old-hash");
         assertThat(updated.get().getPassword()).startsWith("$2");
+        // the stored value must be a valid BCrypt hash of the newly provided password
+        assertThat(new BCryptPasswordEncoder().matches("new-secret", updated.get().getPassword())).isTrue();
     }
 
     @Test
@@ -84,6 +107,7 @@ class UserServiceTest {
         when(userRepository.findById(1L)).thenReturn(Optional.empty());
 
         assertThat(userService.updateUser(update)).isEmpty();
+        verify(userRepository, never()).save(any());
     }
 
     @Test

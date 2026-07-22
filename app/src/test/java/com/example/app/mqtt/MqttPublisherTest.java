@@ -45,5 +45,29 @@ class MqttPublisherTest {
                 .containsEntry("mapObjectType", "PARK")
                 .containsEntry("points", 10);
     }
+
+    @Test
+    void onLocationVisitedPreservesSpecialCharactersInPayload() throws Exception {
+        MqttPublisher publisher = new MqttPublisher(mqttGateway);
+        User user = new User(3L, "bob", "bob@example.com", "Bob", "Tester", Instant.parse("2026-07-20T00:00:00Z"), 0, "hash");
+        LocationVisitEvent event = new LocationVisitEvent(user, 99L, "Bürgerbüro & Café", 5);
+
+        publisher.onLocationVisited(event);
+
+        ArgumentCaptor<String> topicCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> payloadCaptor = ArgumentCaptor.forClass(String.class);
+        verify(mqttGateway).publish(topicCaptor.capture(), payloadCaptor.capture());
+
+        assertThat(topicCaptor.getValue()).isEqualTo("doventure/location/visited");
+
+        Map<String, Object> payload = new ObjectMapper().readValue(
+            payloadCaptor.getValue(),
+            new TypeReference<>() {}
+        );
+        assertThat(payload).containsEntry("userId", 3)
+                .containsEntry("mapObjectId", 99)
+                .containsEntry("mapObjectType", "Bürgerbüro & Café")
+                .containsEntry("points", 5);
+    }
 }
 

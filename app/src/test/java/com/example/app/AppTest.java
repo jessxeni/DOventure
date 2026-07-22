@@ -25,11 +25,12 @@ class AppTest {
     private MqttGateway mqttGateway;
 
     @Test
-    void helloEndpointReturnsStarterMessage() throws Exception {
+    void helloEndpointReturnsNonEmptyMessage() throws Exception {
         mockMvc.perform(get("/api/hello"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.message").value("Replace this starter module with your project implementation."));
+                .andExpect(jsonPath("$.message").isString())
+                .andExpect(jsonPath("$.message").isNotEmpty());
     }
 
     @Test

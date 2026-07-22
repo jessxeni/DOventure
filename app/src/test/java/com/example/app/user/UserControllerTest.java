@@ -16,6 +16,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -45,6 +46,7 @@ class UserControllerTest {
         assertThat(response.getBody().getUserId()).isEqualTo(7L);
         assertThat(response.getBody().getUsername()).isEqualTo("alice");
         assertThat(response.getBody().getEmail()).isEqualTo("alice@example.com");
+        verify(jwtUtil).generateToken("alice", 7L);
     }
 
     @Test
@@ -61,10 +63,20 @@ class UserControllerTest {
     }
 
     @Test
-    void loginRejectsMissingCredentials() {
+    void loginRejectsMissingPassword() {
         ResponseEntity<LoginResponse> response = userController.login(new LoginRequest("alice", null));
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        verify(userService, never()).getByUsername("alice");
+        verifyNoInteractions(userService);
+        verifyNoInteractions(jwtUtil);
+    }
+
+    @Test
+    void loginRejectsMissingUsername() {
+        ResponseEntity<LoginResponse> response = userController.login(new LoginRequest(null, "secret"));
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        verifyNoInteractions(userService);
+        verifyNoInteractions(jwtUtil);
     }
 }

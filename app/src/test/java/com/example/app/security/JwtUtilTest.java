@@ -37,9 +37,12 @@ class JwtUtilTest {
 
         assertThat(jwtUtil.validateToken("not-a-jwt")).isFalse();
         assertThat(jwtUtil.validateToken("")).isFalse();
+        assertThat(jwtUtil.validateToken(null)).isFalse();
         assertThat(jwtUtil.validateToken(tampered)).isFalse();
         assertThat(jwtUtil.extractUsername("not-a-jwt")).isNull();
+        assertThat(jwtUtil.extractUsername(null)).isNull();
         assertThat(jwtUtil.extractUserId("")).isNull();
+        assertThat(jwtUtil.extractUserId(null)).isNull();
     }
 
     @Test
