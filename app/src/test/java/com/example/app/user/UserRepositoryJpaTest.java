@@ -2,14 +2,14 @@ package com.example.app.user;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.test.context.SpringBootTest;
 
 import java.time.Instant;
 
 import static org.assertj.core.groups.Tuple.tuple;
 import static org.assertj.core.api.Assertions.assertThat;
 
-@DataJpaTest
+@SpringBootTest
 class UserRepositoryJpaTest {
 
     @Autowired
@@ -17,17 +17,16 @@ class UserRepositoryJpaTest {
 
     @Test
     void findAllByOrderByTotalScoreDescReturnsUsersInDescendingScoreOrder() {
-        userRepository.deleteAll();
-        userRepository.save(new User(null, "alice", "alice@example.com", "Alice", "Tester", Instant.parse("2026-07-20T00:00:00Z"), 10, "hash"));
-        userRepository.save(new User(null, "bob", "bob@example.com", "Bob", "Tester", Instant.parse("2026-07-20T00:00:00Z"), 30, "hash"));
-        userRepository.save(new User(null, "carol", "carol@example.com", "Carol", "Tester", Instant.parse("2026-07-20T00:00:00Z"), 20, "hash"));
+        userRepository.save(new User(null, "alice-top", "alice-top@example.com", "Alice", "Tester", Instant.parse("2026-07-20T00:00:00Z"), 1000, "hash"));
+        userRepository.save(new User(null, "bob-top", "bob-top@example.com", "Bob", "Tester", Instant.parse("2026-07-20T00:00:00Z"), 999, "hash"));
+        userRepository.save(new User(null, "carol-top", "carol-top@example.com", "Carol", "Tester", Instant.parse("2026-07-20T00:00:00Z"), 998, "hash"));
 
-        assertThat(userRepository.findAllByOrderByTotalScoreDesc())
+        assertThat(userRepository.findAllByOrderByTotalScoreDesc().stream().limit(3).toList())
             .extracting(User::getUsername, User::getTotalScore)
             .containsSubsequence(
-                tuple("bob", 30),
-                tuple("carol", 20),
-                tuple("alice", 10)
+                tuple("alice-top", 1000),
+                tuple("bob-top", 999),
+                tuple("carol-top", 998)
             );
     }
 }

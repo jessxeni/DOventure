@@ -38,7 +38,7 @@ class ScoreControllerTest {
     @Test
     void getMyScoreReturnsScoreRankAndTotalUsers() throws Exception {
         when(jwtUtil.extractUserId("token")).thenReturn(7L);
-        when(scoreService.getMyScore(7L)).thenReturn(new ScoreService.MyScoreResponse(2, 50, 10));
+        when(scoreService.getMyScore(7L)).thenReturn(new ScoreService.MyScoreResponse(50, 2, 10));
 
         var result = mockMvc.perform(get("/api/score/me").header("Authorization", "Bearer token"))
                 .andExpect(status().isOk())

@@ -178,7 +178,7 @@ class MapObjectServiceTest {
 
         FilterOptionsDTO options = serviceAt("2026-07-20T10:00:00").getFilterOptions();
 
-        assertThat(options.categories).containsExactlyInAnyOrder(MapObjectType.OFFICIAL_BUILDING, MapObjectType.RESTAURANT, MapObjectType.PARK, MapObjectType.SIGHTS);
+        assertThat(options.categories).containsExactlyInAnyOrder(MapObjectType.OFFICIAL_BUILDING, MapObjectType.RESTAURANT, MapObjectType.PARK, MapObjectType.SIGHT);
     }
 
     private void stubRepositories(List<OfficialBuilding> buildings, List<Restaurant> restaurants, List<Park> parks, List<Sights> sights) {

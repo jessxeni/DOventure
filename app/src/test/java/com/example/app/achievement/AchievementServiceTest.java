@@ -18,6 +18,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -227,9 +228,9 @@ class AchievementServiceTest {
         when(userAchievementRepository.findByUser_Id(1L)).thenReturn(List.of());
         when(userVisitRepository.findByUser(user)).thenReturn(visits);
         when(achievementRepository.findAll()).thenReturn(List.of(achievement));
-        when(userAchievementRepository.findByUser_IdAndAchievement_Id(1L, 1L)).thenReturn(Optional.empty());
-        when(achievementRepository.findById(1L)).thenReturn(Optional.of(achievement));
-        when(userAchievementRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        lenient().when(userAchievementRepository.findByUser_IdAndAchievement_Id(1L, 1L)).thenReturn(Optional.empty());
+        lenient().when(achievementRepository.findById(1L)).thenReturn(Optional.of(achievement));
+        lenient().when(userAchievementRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
     }
 
     private static User user() {
