@@ -23,7 +23,10 @@ public class UserService {
 
 	public User createUser(User user) {
 		if (user.getPassword() == null || user.getPassword().isBlank()) {
-			throw new IllegalArgumentException("Password must not be blank");
+			throw new org.springframework.web.server.ResponseStatusException(
+				org.springframework.http.HttpStatus.BAD_REQUEST,
+				"Password must not be blank"
+			);
 		}
 		if (user.getCreatedAt() == null) {
 			user.setCreatedAt(Instant.now());
