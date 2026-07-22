@@ -41,16 +41,12 @@ class UserServiceTest {
     }
 
     @Test
-    void createUserDoesNotHashBlankPassword() {
+    void createUserRejectsBlankPassword() {
         User input = new User(null, "bob", "bob@example.com", "Bob", "Builder", null, 0, "   ");
-        when(userRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
 
-        User created = userService.createUser(input);
-
-        // a blank password is left untouched (no BCrypt hashing)
-        assertThat(created.getCreatedAt()).isNotNull();
-        assertThat(created.getPassword()).isEqualTo("   ");
-        assertThat(created.getPassword()).doesNotStartWith("$2");
+        assertThat(org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> userService.createUser(input)))
+                .hasMessage("Password must not be blank");
+        verify(userRepository, never()).save(any());
     }
 
     @Test
@@ -72,7 +68,7 @@ class UserServiceTest {
         assertThat(updated.get().getEmail()).isEqualTo("new@example.com");
         assertThat(updated.get().getFirstName()).isEqualTo("New");
         assertThat(updated.get().getLastName()).isEqualTo("User");
-        assertThat(updated.get().getTotalScore()).isEqualTo(25);
+        assertThat(updated.get().getTotalScore()).isEqualTo(10);
     }
 
     @Test

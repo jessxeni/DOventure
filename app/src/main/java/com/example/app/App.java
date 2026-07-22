@@ -14,6 +14,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.time.Instant;
+import java.time.Clock;
+import java.time.ZoneId;
 import java.util.List;
 
 @SpringBootApplication
@@ -34,6 +36,11 @@ public class App {
   @Bean
   public BCryptPasswordEncoder passwordEncoder() {
     return new BCryptPasswordEncoder();
+  }
+
+  @Bean
+  Clock clock() {
+    return Clock.system(ZoneId.of("Europe/Berlin"));
   }
 
   @Bean

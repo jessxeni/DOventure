@@ -25,7 +25,7 @@ public class MapObjectService {
   private final SightsRepository sightsRepository;
   private final UserService userService;
   private final JwtUtil jwtUtil;
-  private final Clock clock = Clock.system(ZoneId.of("Europe/Berlin"));
+  private final Clock clock;
 
   public List<? extends MapObjectInterface> getFilteredMapObjects(String category, Boolean isOpen, Boolean visited, Double minRating,
                                                                   String authHeader) {
@@ -121,8 +121,11 @@ public class MapObjectService {
       }
 
       LocalTime open = LocalTime.of(openHour, 0);
-      LocalTime close = closeHour == 24 ? LocalTime.MIDNIGHT : LocalTime.of(closeHour, 0);
+      if (closeHour == 24) {
+        return !now.isBefore(open);
+      }
 
+      LocalTime close = LocalTime.of(closeHour, 0);
       return !now.isBefore(open) && now.isBefore(close);
     } catch (NumberFormatException exception) {
       return false;
@@ -139,8 +142,17 @@ public class MapObjectService {
   }
 
   private User getUserFromAuthHeader(String authHeader) {
+    if (authHeader == null || authHeader.isBlank()) {
+      throw new IllegalArgumentException("No user found");
+    }
+
     String token = authHeader.startsWith("Bearer ") ? authHeader.substring(7) : authHeader;
-    var userId = jwtUtil.extractUserId(token);
-    return userService.getUser(userId).orElseThrow(() -> new IllegalArgumentException("No user found"));
+    Long userId = jwtUtil.extractUserId(token);
+    if (userId == null) {
+      throw new IllegalArgumentException("No user found");
+    }
+
+    return userService.getUser(userId)
+        .orElseThrow(() -> new IllegalArgumentException("No user found"));
   }
 }

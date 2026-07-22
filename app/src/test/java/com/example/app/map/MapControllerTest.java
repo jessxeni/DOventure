@@ -50,7 +50,7 @@ class MapControllerTest {
         mockMvc.perform(get("/map")
                         .header("Authorization", "Bearer token")
                         .param("category", "PARK")
-                        .param("open", "true")
+                        .param("isOpen", "true")
                         .param("visited", "false")
                         .param("rating", "3.0"))
                 .andExpect(status().isOk())
@@ -84,5 +84,7 @@ class MapControllerTest {
                 .andExpect(jsonPath("$.categories", hasSize(2)))
                 .andExpect(jsonPath("$.categories", containsInAnyOrder("PARK", "RESTAURANT")))
                 .andExpect(jsonPath("$.maxRating").value(5.0));
+
+        verify(service).getFilterOptions();
     }
 }

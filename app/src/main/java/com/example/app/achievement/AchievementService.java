@@ -49,7 +49,7 @@ public class AchievementService {
                     new Achievement(null, "score_1000", "Score Legend", "Erreiche 1000 Punkte", "👑", "Score", 1000, true),
                     new Achievement(null, "explorer", "Entdecker", "Besuche 10 verschiedene Orte", "🗺️", "Erkundung", 0, false),
                     new Achievement(null, "speedrunner", "Speedrunner", "Erreiche 200 Punkte an einem Tag", "⚡", "Aktivität", 0, false),
-                    new Achievement(null, "consistent", "Regelmäßig", "Melde dich 7 Tage hintereinander an", "📅", "Aktivität", 0, false)
+                    new Achievement(null, "consistent", "Regelmäßig", "Besuche an 7 Tagen hintereinander mindestens einen Ort", "📅", "Aktivität", 0, false)
             };
 
             achievementRepository.saveAll(Arrays.asList(defaultAchievements));
