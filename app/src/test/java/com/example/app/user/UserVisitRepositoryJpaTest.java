@@ -1,15 +1,18 @@
 package com.example.app.user;
 
+import com.example.app.App;
 import com.example.app.map.MapObjectType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest
+@SpringBootTest(classes = App.class)
+@Transactional
 class UserVisitRepositoryJpaTest {
 
     @Autowired
@@ -20,7 +23,6 @@ class UserVisitRepositoryJpaTest {
 
     @Test
     void saveSetsVisitedAtWhenMissing() {
-        userVisitRepository.deleteAll();
         User user = userRepository.save(new User(null, "alice", "alice@example.com", "Alice", "Tester", Instant.parse("2026-07-20T00:00:00Z"), 0, "hash"));
 
         UserVisit visit = new UserVisit();
@@ -35,7 +37,6 @@ class UserVisitRepositoryJpaTest {
 
     @Test
     void findByUserAndMapObjectIdentityReturnsMatchingVisit() {
-        userVisitRepository.deleteAll();
         User user = userRepository.save(new User(null, "alice", "alice@example.com", "Alice", "Tester", Instant.parse("2026-07-20T00:00:00Z"), 0, "hash"));
         User otherUser = userRepository.save(new User(null, "bob", "bob@example.com", "Bob", "Tester", Instant.parse("2026-07-20T00:00:00Z"), 0, "hash"));
 
@@ -65,7 +66,6 @@ class UserVisitRepositoryJpaTest {
 
     @Test
     void findByVisitedAtAfterReturnsOnlyRecentVisits() {
-        userVisitRepository.deleteAll();
         User user = userRepository.save(new User(null, "alice", "alice@example.com", "Alice", "Tester", Instant.parse("2026-07-20T00:00:00Z"), 0, "hash"));
 
         UserVisit older = new UserVisit();

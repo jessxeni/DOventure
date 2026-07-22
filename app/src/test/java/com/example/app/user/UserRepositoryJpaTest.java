@@ -1,15 +1,18 @@
 package com.example.app.user;
 
+import com.example.app.App;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 
 import static org.assertj.core.groups.Tuple.tuple;
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest
+@SpringBootTest(classes = App.class)
+@Transactional
 class UserRepositoryJpaTest {
 
     @Autowired
@@ -17,17 +20,46 @@ class UserRepositoryJpaTest {
 
     @Test
     void findAllByOrderByTotalScoreDescReturnsUsersInDescendingScoreOrder() {
-        userRepository.save(new User(null, "alice-top", "alice-top@example.com", "Alice", "Tester", Instant.parse("2026-07-20T00:00:00Z"), 1000, "hash"));
-        userRepository.save(new User(null, "bob-top", "bob-top@example.com", "Bob", "Tester", Instant.parse("2026-07-20T00:00:00Z"), 999, "hash"));
-        userRepository.save(new User(null, "carol-top", "carol-top@example.com", "Carol", "Tester", Instant.parse("2026-07-20T00:00:00Z"), 998, "hash"));
+        userRepository.deleteAll();
 
-        assertThat(userRepository.findAllByOrderByTotalScoreDesc().stream().limit(3).toList())
-            .extracting(User::getUsername, User::getTotalScore)
-            .containsSubsequence(
-                tuple("alice-top", 1000),
-                tuple("bob-top", 999),
-                tuple("carol-top", 998)
-            );
+        userRepository.save(new User(
+                null,
+                "alice",
+                "alice@example.com",
+                "Alice",
+                "Tester",
+                Instant.parse("2026-07-20T00:00:00Z"),
+                10,
+                "hash"
+        ));
+        userRepository.save(new User(
+                null,
+                "bob",
+                "bob@example.com",
+                "Bob",
+                "Tester",
+                Instant.parse("2026-07-20T00:00:00Z"),
+                30,
+                "hash"
+        ));
+        userRepository.save(new User(
+                null,
+                "carol",
+                "carol@example.com",
+                "Carol",
+                "Tester",
+                Instant.parse("2026-07-20T00:00:00Z"),
+                20,
+                "hash"
+        ));
+
+        assertThat(userRepository.findAllByOrderByTotalScoreDesc())
+                .extracting(User::getUsername, User::getTotalScore)
+                .containsExactly(
+                        tuple("bob", 30),
+                        tuple("carol", 20),
+                        tuple("alice", 10)
+                );
     }
 }
 
