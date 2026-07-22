@@ -11,6 +11,7 @@ import java.time.Instant;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -21,9 +22,6 @@ class UserServiceTest {
 
     @Mock
     private UserRepository userRepository;
-
-    @Mock
-    private UserVisitRepository userVisitRepository;
 
     @InjectMocks
     private UserService userService;
@@ -44,7 +42,8 @@ class UserServiceTest {
     void createUserRejectsBlankPassword() {
         User input = new User(null, "bob", "bob@example.com", "Bob", "Builder", null, 0, "   ");
 
-        assertThat(org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class, () -> userService.createUser(input)))
+        assertThatThrownBy(() -> userService.createUser(input))
+                .isInstanceOf(IllegalArgumentException.class)
                 .hasMessage("Password must not be blank");
         verify(userRepository, never()).save(any());
     }

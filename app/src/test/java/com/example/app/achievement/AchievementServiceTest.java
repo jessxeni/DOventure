@@ -18,7 +18,6 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -223,14 +222,26 @@ class AchievementServiceTest {
         assertThat(progress.achieved()).isTrue();
     }
 
+    @Test
+    void speedrunnerDoesNotCombinePointsFromDifferentDays() {
+        User user = user();
+        Achievement achievement = achievement("speedrunner", 0, false);
+        stubProgressUser(user, achievement, List.of(
+                visit(user, 1L, MapObjectType.PARK, 120, "2026-07-01T10:00:00Z"),
+                visit(user, 2L, MapObjectType.PARK, 90, "2026-07-02T12:00:00Z")
+        ));
+
+        AchievementProgress progress = achievementService.getAchievementsWithProgress(1L).getFirst();
+
+        assertThat(progress.progress()).isEqualTo(120);
+        assertThat(progress.achieved()).isFalse();
+    }
+
     private void stubProgressUser(User user, Achievement achievement, List<UserVisit> visits) {
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
         when(userAchievementRepository.findByUser_Id(1L)).thenReturn(List.of());
         when(userVisitRepository.findByUser(user)).thenReturn(visits);
         when(achievementRepository.findAll()).thenReturn(List.of(achievement));
-        lenient().when(userAchievementRepository.findByUser_IdAndAchievement_Id(1L, 1L)).thenReturn(Optional.empty());
-        lenient().when(achievementRepository.findById(1L)).thenReturn(Optional.of(achievement));
-        lenient().when(userAchievementRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
     }
 
     private static User user() {
@@ -242,6 +253,6 @@ class AchievementServiceTest {
     }
 
     private static UserVisit visit(User user, Long mapObjectId, MapObjectType type, int points, String visitedAt) {
-        return new UserVisit(mapObjectId, user, mapObjectId, type, points, Instant.parse(visitedAt));
+        return new UserVisit(null, user, mapObjectId, type, points, Instant.parse(visitedAt));
     }
 }

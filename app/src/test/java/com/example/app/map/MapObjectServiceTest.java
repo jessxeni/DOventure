@@ -104,6 +104,15 @@ class MapObjectServiceTest {
     }
 
     @Test
+    void openFilterTreatsWeekdayScheduleAsClosedOutsideHours() {
+        stubRepositories(List.of(building(1L, "Office", null, "Mo-Fr 8-18")), List.of(), List.of());
+
+        List<? extends MapObjectInterface> result = serviceAt("2026-07-21T20:00:00").getFilteredMapObjects(null, true, null, null, null);
+
+        assertThat(result).isEmpty();
+    }
+
+    @Test
     void openFilterTreatsWeekdayScheduleAsClosedOnWeekend() {
         stubRepositories(List.of(building(1L, "Office", null, "Mo-Fr 8-18")), List.of(), List.of());
 
@@ -192,9 +201,6 @@ class MapObjectServiceTest {
         stubRepositories(buildings, restaurants, parks, List.of());
     }
 
-    private void stubRepositories(List<OfficialBuilding> buildings, List<Restaurant> restaurants, List<Park> parks, List<Sights> sights, boolean unused) {
-        stubRepositories(buildings, restaurants, parks, sights);
-    }
 
     private MapObjectService serviceAt(String localDateTime) {
         Instant instant = LocalDateTime.parse(localDateTime).atZone(ZONE).toInstant();
