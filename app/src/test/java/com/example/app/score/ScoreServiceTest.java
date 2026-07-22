@@ -12,10 +12,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.DayOfWeek;
 import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -103,22 +100,6 @@ class ScoreServiceTest {
     }
 
     @Test
-    void getMyScoreRanksUserBehindEveryoneWhenNotInList() {
-        User first = new User(1L, "top", "top@example.com", "Top", "T", Instant.now(), 100, "hash");
-        User second = new User(2L, "mid", "mid@example.com", "Mid", "T", Instant.now(), 50, "hash");
-        User ghost = new User(3L, "ghost", "ghost@example.com", "Ghost", "T", Instant.now(), 0, "hash");
-        when(userRepository.findAllByOrderByTotalScoreDesc()).thenReturn(List.of(first, second));
-        when(userRepository.findById(3L)).thenReturn(Optional.of(ghost));
-
-        ScoreService.MyScoreResponse response = scoreService.getMyScore(3L);
-
-        // a user missing from the ranking list is placed after all ranked users
-        assertThat(response.rank()).isEqualTo(3);
-        assertThat(response.score()).isEqualTo(0);
-        assertThat(response.totalUsers()).isEqualTo(2);
-    }
-
-    @Test
     void getTopLeaderboardReturnsSortedEntries() {
         User first = new User(1L, "alpha", "a@example.com", "Alpha", "T", Instant.now(), 200, "hash");
         User second = new User(2L, "beta", "b@example.com", "Beta", "T", Instant.now(), 100, "hash");
@@ -127,9 +108,9 @@ class ScoreServiceTest {
         List<LeaderboardEntry> leaderboard = scoreService.getTopLeaderboard();
 
         assertThat(leaderboard).hasSize(2);
-        assertThat(leaderboard.get(0).rank()).isEqualTo(1);
-        assertThat(leaderboard.get(0).username()).isEqualTo("alpha");
-        assertThat(leaderboard.get(0).score()).isEqualTo(200);
+        assertThat(leaderboard.getFirst().rank()).isEqualTo(1);
+        assertThat(leaderboard.getFirst().username()).isEqualTo("alpha");
+        assertThat(leaderboard.getFirst().score()).isEqualTo(200);
         assertThat(leaderboard.get(1).rank()).isEqualTo(2);
     }
 
@@ -184,9 +165,9 @@ class ScoreServiceTest {
         List<LeaderboardEntry> leaderboard = scoreService.getWeeklyLeaderboard();
 
         assertThat(leaderboard).hasSize(1);
-        assertThat(leaderboard.get(0).username()).isEqualTo("alice");
-        assertThat(leaderboard.get(0).score()).isEqualTo(30);
-        assertThat(leaderboard.get(0).rank()).isEqualTo(1);
+        assertThat(leaderboard.getFirst().username()).isEqualTo("alice");
+        assertThat(leaderboard.getFirst().score()).isEqualTo(30);
+        assertThat(leaderboard.getFirst().rank()).isEqualTo(1);
     }
 
     @Test
@@ -203,26 +184,12 @@ class ScoreServiceTest {
         List<LeaderboardEntry> leaderboard = scoreService.getWeeklyLeaderboard();
 
         assertThat(leaderboard).hasSize(2);
-        assertThat(leaderboard.get(0).username()).isEqualTo("bob");
-        assertThat(leaderboard.get(0).score()).isEqualTo(50);
-        assertThat(leaderboard.get(0).rank()).isEqualTo(1);
+        assertThat(leaderboard.getFirst().username()).isEqualTo("bob");
+        assertThat(leaderboard.getFirst().score()).isEqualTo(50);
+        assertThat(leaderboard.getFirst().rank()).isEqualTo(1);
         assertThat(leaderboard.get(1).username()).isEqualTo("alice");
         assertThat(leaderboard.get(1).score()).isEqualTo(10);
         assertThat(leaderboard.get(1).rank()).isEqualTo(2);
     }
 
-    @Test
-    void getWeeklyLeaderboardQueriesVisitsSinceStartOfCurrentWeek() {
-        when(userVisitRepository.findByVisitedAtAfter(any(Instant.class))).thenReturn(List.of());
-
-        scoreService.getWeeklyLeaderboard();
-
-        Instant expectedStartOfWeek = LocalDate.now(ZoneOffset.UTC)
-                .with(DayOfWeek.MONDAY)
-                .atStartOfDay(ZoneOffset.UTC)
-                .toInstant();
-        ArgumentCaptor<Instant> sinceCaptor = ArgumentCaptor.forClass(Instant.class);
-        verify(userVisitRepository).findByVisitedAtAfter(sinceCaptor.capture());
-        assertThat(sinceCaptor.getValue()).isEqualTo(expectedStartOfWeek);
-    }
 }

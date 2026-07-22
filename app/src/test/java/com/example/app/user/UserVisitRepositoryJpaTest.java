@@ -19,7 +19,22 @@ class UserVisitRepositoryJpaTest {
     private UserVisitRepository userVisitRepository;
 
     @Test
-    void saveAndLookupVisits() {
+    void saveSetsVisitedAtWhenMissing() {
+        userVisitRepository.deleteAll();
+        User user = userRepository.save(new User(null, "alice", "alice@example.com", "Alice", "Tester", Instant.parse("2026-07-20T00:00:00Z"), 0, "hash"));
+
+        UserVisit visit = new UserVisit();
+        visit.setUser(user);
+        visit.setMapObjectId(42L);
+        visit.setMapObjectType(MapObjectType.PARK);
+        visit.setPointsEarned(10);
+        userVisitRepository.saveAndFlush(visit);
+
+        assertThat(visit.getVisitedAt()).isNotNull();
+    }
+
+    @Test
+    void findByUserAndMapObjectIdentityReturnsMatchingVisit() {
         userVisitRepository.deleteAll();
         User user = userRepository.save(new User(null, "alice", "alice@example.com", "Alice", "Tester", Instant.parse("2026-07-20T00:00:00Z"), 0, "hash"));
         User otherUser = userRepository.save(new User(null, "bob", "bob@example.com", "Bob", "Tester", Instant.parse("2026-07-20T00:00:00Z"), 0, "hash"));
@@ -39,31 +54,39 @@ class UserVisitRepositoryJpaTest {
         otherType.setVisitedAt(Instant.parse("2026-07-20T09:00:00Z"));
         userVisitRepository.saveAndFlush(otherType);
 
-        UserVisit otherUserVisit = new UserVisit();
-        otherUserVisit.setUser(otherUser);
-        otherUserVisit.setMapObjectId(42L);
-        otherUserVisit.setMapObjectType(MapObjectType.PARK);
-        otherUserVisit.setPointsEarned(20);
-        otherUserVisit.setVisitedAt(Instant.parse("2026-07-19T09:00:00Z"));
-        userVisitRepository.saveAndFlush(otherUserVisit);
-
-        assertThat(visit.getVisitedAt()).isNotNull();
-        assertThat(visit.getId()).isNotNull();
-
         UserVisit composite = userVisitRepository.findByUserAndMapObjectIdAndMapObjectType(user, 42L, MapObjectType.PARK).orElseThrow();
         assertThat(composite.getId()).isEqualTo(visit.getId());
         assertThat(composite.getMapObjectId()).isEqualTo(42L);
         assertThat(composite.getMapObjectType()).isEqualTo(MapObjectType.PARK);
         assertThat(composite.getPointsEarned()).isEqualTo(10);
         assertThat(userVisitRepository.findByUserAndMapObjectIdAndMapObjectType(user, 42L, MapObjectType.RESTAURANT)).isPresent();
-        assertThat(userVisitRepository.findByUserAndMapObjectIdAndMapObjectType(otherUser, 42L, MapObjectType.PARK)).isPresent();
+        assertThat(userVisitRepository.findByUserAndMapObjectIdAndMapObjectType(otherUser, 42L, MapObjectType.PARK)).isEmpty();
+    }
+
+    @Test
+    void findByVisitedAtAfterReturnsOnlyRecentVisits() {
+        userVisitRepository.deleteAll();
+        User user = userRepository.save(new User(null, "alice", "alice@example.com", "Alice", "Tester", Instant.parse("2026-07-20T00:00:00Z"), 0, "hash"));
+
+        UserVisit older = new UserVisit();
+        older.setUser(user);
+        older.setMapObjectId(1L);
+        older.setMapObjectType(MapObjectType.PARK);
+        older.setPointsEarned(10);
+        older.setVisitedAt(Instant.parse("2026-07-19T09:00:00Z"));
+        userVisitRepository.saveAndFlush(older);
+
+        UserVisit recent = new UserVisit();
+        recent.setUser(user);
+        recent.setMapObjectId(2L);
+        recent.setMapObjectType(MapObjectType.RESTAURANT);
+        recent.setPointsEarned(15);
+        recent.setVisitedAt(Instant.parse("2026-07-20T09:00:00Z"));
+        userVisitRepository.saveAndFlush(recent);
+
         assertThat(userVisitRepository.findByVisitedAtAfter(Instant.parse("2026-07-20T08:30:00Z")))
                 .extracting(UserVisit::getMapObjectId)
-                .containsExactlyInAnyOrder(42L, 42L);
-        assertThat(userVisitRepository.findByVisitedAtAfter(Instant.parse("2026-07-19T09:30:00Z")))
-                .extracting(UserVisit::getMapObjectType)
-                .containsExactlyInAnyOrder(MapObjectType.PARK, MapObjectType.RESTAURANT);
-        assertThat(userVisitRepository.findByUser(user)).hasSize(2);
+                .containsExactly(2L);
     }
 }
 
