@@ -1,6 +1,7 @@
 package com.example.app.map.objects;
 
 import com.example.app.map.MapObjectInterface;
+import com.example.app.map.MapObjectType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -29,5 +30,5 @@ public class Sights implements MapObjectInterface {
   private String description;
   private String imageUrl;
 
-  public String getCategory() { return "SIGHTS"; }
+  public MapObjectType getCategory() { return MapObjectType.SIGHT; }
 }

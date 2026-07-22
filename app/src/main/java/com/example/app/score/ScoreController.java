@@ -2,6 +2,7 @@ package com.example.app.score;
 
 import com.example.app.achievement.AchievementProgress;
 import com.example.app.achievement.AchievementService;
+import com.example.app.map.MapObjectType;
 import com.example.app.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -68,5 +69,5 @@ public class ScoreController {
         return jwtUtil.extractUserId(authHeader.substring(7));
     }
 
-    public record VisitRequest(Long userId, Long mapObjectId, String mapObjectType, int points) {}
+    public record VisitRequest(Long userId, Long mapObjectId, MapObjectType mapObjectType, int points) {}
 }

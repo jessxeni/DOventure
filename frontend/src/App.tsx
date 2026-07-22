@@ -11,7 +11,7 @@ import './index.css';
 import {Footer} from './components/Footer';
 import {Datenschutz} from './pages/Datenschutz';
 import {Impressum} from './pages/Impressum';
-import LoginPage from './pages/LoginPage';
+import Login from './pages/Login.tsx';
 import Map from './pages/Map';
 import {Profile} from './pages/Profile';
 import Score from './pages/Score';
@@ -109,7 +109,7 @@ function App() {
                     <Routes>
                         <Route path='/login' element={
                             <RedirectIfAuthenticated>
-                                <LoginPage/>
+                                <Login/>
                             </RedirectIfAuthenticated>
                         }/>
 

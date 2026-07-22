@@ -10,5 +10,5 @@ public interface MapObjectInterface {
   Double getRating();
   int getScorePoints();
   Boolean getIsAchievement();
-  String getCategory();
+  MapObjectType getCategory();
 }

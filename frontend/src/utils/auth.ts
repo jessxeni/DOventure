@@ -68,7 +68,7 @@ export function logout() {
     Cookies.remove(AUTH_USERNAME_COOKIE, cookieOptions);
 }
 
-// Fetch mit JWT-Token im Header
+// Fetch with JWT-Token in header
 export function authFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
     const token = getAuthToken();
     const headers = new Headers(init?.headers);

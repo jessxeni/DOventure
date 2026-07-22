@@ -1,12 +1,10 @@
 package com.example.app.score;
 
-import com.example.app.user.User;
-import com.example.app.user.UserRepository;
-import com.example.app.user.UserVisit;
-import com.example.app.user.UserVisitRepository;
+import com.example.app.map.MapObjectType;
+import com.example.app.user.*;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.DayOfWeek;
 import java.time.Instant;
@@ -21,43 +19,35 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class ScoreService implements LocationVisitObserver {
-    private final UserRepository userRepository;
-    private final UserVisitRepository userVisitRepository;
+  private final UserRepository userRepository;
+  private final UserVisitRepository userVisitRepository;
 
-    @Transactional
-    public User addScoreToUser(User user, Long mapObjectId, String mapObjectType, int points) {
-        // Prüfen ob User bereits diese Location besucht hat
-        Optional<UserVisit> existingVisit = userVisitRepository.findByUserAndMapObjectIdAndMapObjectType(
-                user, mapObjectId, mapObjectType);
+  @Transactional
+  public void addScoreToUser(User user, Long mapObjectId, MapObjectType mapObjectType, int points) {
+    Optional<UserVisit> existingVisit = userVisitRepository.findByUserAndMapObjectIdAndMapObjectType(user, mapObjectId, mapObjectType);
 
-        if (existingVisit.isEmpty()) {
-            // Null-Safe: totalScore kann NULL sein wenn Spalte via ddl-auto=update hinzugefügt wurde
-            Integer currentScore = user.getTotalScore() != null ? user.getTotalScore() : 0;
-            user.setTotalScore(currentScore + points);
-            userRepository.save(user);
+    if (existingVisit.isEmpty()) {
+      var currentScore = user.getTotalScore();
+      user.setTotalScore(currentScore + points);
+      userRepository.save(user);
 
-            // Visit speichern - atomare Operation mit User-Update (bei Fehlschlag rollback)
-            UserVisit visit = new UserVisit();
-            visit.setUser(user);
-            visit.setMapObjectId(mapObjectId);
-            visit.setMapObjectType(mapObjectType);
-            visit.setPointsEarned(points);
-            userVisitRepository.save(visit);
-        }
-
-        return user;
+      var visit = new UserVisit();
+      visit.setUser(user);
+      visit.setMapObjectId(mapObjectId);
+      visit.setMapObjectType(mapObjectType);
+      visit.setPointsEarned(points);
+      userVisitRepository.save(visit);
     }
+  }
 
-    public Integer getUserScore(Long userId) {
-        return userRepository.findById(userId)
-                .map(user -> user.getTotalScore() != null ? user.getTotalScore() : 0)
-                .orElse(0);
-    }
+  public int getUserScore(Long userId) {
+    return userRepository.findById(userId).map(User::getTotalScore).orElse(0);
+  }
 
-    @Override
-    public void onLocationVisited(LocationVisitEvent event) {
-        addScoreToUser(event.user(), event.mapObjectId(), event.mapObjectType(), event.points());
-    }
+  @Override
+  public void onLocationVisited(LocationVisitEvent event) {
+    addScoreToUser(event.user(), event.mapObjectId(), event.mapObjectType(), event.points());
+  }
 
     public record MyScoreResponse(int score, int rank, int totalUsers) {}
 
@@ -104,7 +94,7 @@ public class ScoreService implements LocationVisitObserver {
         List<LeaderboardEntry> leaderboard = new ArrayList<>();
         int rank = 1;
         for (User u : byScoreDesc.stream().limit(10).toList()) {
-            int score = u.getTotalScore() != null ? u.getTotalScore() : 0;
+            int score = u.getTotalScore();
             leaderboard.add(new LeaderboardEntry(rank++, u.getUsername(), score));
         }
         return leaderboard;

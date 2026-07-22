@@ -52,9 +52,7 @@ public class MapObjectService {
                            .map(MapObjectInterface::getCategory)
                            .distinct()
                            .toList();
-
     dto.maxRating = 5.0;
-
     return dto;
   }
 
@@ -62,7 +60,8 @@ public class MapObjectService {
     if (category == null || category.isBlank()) {
       return true;
     }
-    return obj.getCategory().equalsIgnoreCase(category);
+    var categoryEnum = MapObjectType.valueOf(category);
+    return obj.getCategory().equals(categoryEnum);
   }
 
   private boolean filterRating(MapObjectInterface obj, Double minRating) {

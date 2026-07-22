@@ -58,17 +58,17 @@ public class UserController {
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest loginRequest) {
-        if (loginRequest.getUsername() == null || loginRequest.getPassword() == null) {
+        if (loginRequest.username() == null || loginRequest.password() == null) {
             return ResponseEntity.badRequest().build();
         }
 
-        return userManagement.getByUsername(loginRequest.getUsername())
+        return userManagement.getByUsername(loginRequest.username())
                 .filter(user -> user.getPassword() != null
                         && !user.getPassword().isBlank()
-                        && passwordEncoder.matches(loginRequest.getPassword(), user.getPassword()))
+                        && passwordEncoder.matches(loginRequest.password(), user.getPassword()))
                 .map(user -> {
                     String token = jwtUtil.generateToken(user.getUsername(), user.getId());
-                    LoginResponse response = new LoginResponse(token, user.getId(), user.getUsername(), user.getEmail());
+                    var response = new LoginResponse(token, user.getId(), user.getUsername(), user.getEmail());
                     return ResponseEntity.ok(response);
                 })
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED).build());
