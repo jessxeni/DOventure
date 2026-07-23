@@ -17,11 +17,17 @@ public class UserService {
 
 	public UserService(UserRepository userRepository, UserVisitRepository userVisitRepository) {
 		this.userRepository = userRepository;
-    this.userVisitRepository = userVisitRepository;
-    this.passwordEncoder = new BCryptPasswordEncoder();
+		this.userVisitRepository = userVisitRepository;
+		passwordEncoder = new BCryptPasswordEncoder();
 	}
 
 	public User createUser(User user) {
+		if (user.getPassword() == null || user.getPassword().isBlank()) {
+			throw new org.springframework.web.server.ResponseStatusException(
+				org.springframework.http.HttpStatus.BAD_REQUEST,
+				"Password must not be blank"
+			);
+		}
 		if (user.getCreatedAt() == null) {
 			user.setCreatedAt(Instant.now());
 		}
@@ -54,6 +60,8 @@ public class UserService {
 			if (update.getCreatedAt() == null) {
 				update.setCreatedAt(existing.getCreatedAt());
 			}
+			update.setId(existing.getId());
+			update.setTotalScore(existing.getTotalScore());
 			// Handle password: only re-hash if a new password is provided
 			if (update.getPassword() == null || update.getPassword().isBlank()) {
 				update.setPassword(existing.getPassword());

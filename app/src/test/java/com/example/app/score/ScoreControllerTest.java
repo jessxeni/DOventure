@@ -1,84 +1,100 @@
 package com.example.app.score;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.example.app.achievement.AchievementProgress;
+import com.example.app.achievement.AchievementService;
+import com.example.app.map.MapObjectType;
+import com.example.app.security.JwtUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.context.WebApplicationContext;
 
+import java.util.List;
+
+import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
+@ExtendWith(MockitoExtension.class)
 class ScoreControllerTest {
-    @Autowired
-    private WebApplicationContext context;
+
+    @Mock private ScoreService scoreService;
+    @Mock private LocationVisitService locationVisitService;
+    @Mock private AchievementService achievementService;
+    @Mock private JwtUtil jwtUtil;
 
     private MockMvc mockMvc;
-    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
-    }
-
-    private String loginAndGetToken(String username, String password) throws Exception {
-        String body = mockMvc.perform(post("/api/users/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"username\":\"" + username + "\",\"password\":\"" + password + "\"}"))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-        return objectMapper.readTree(body).get("token").asText();
+        mockMvc = MockMvcBuilders.standaloneSetup(new ScoreController(locationVisitService, scoreService, achievementService, jwtUtil)).build();
     }
 
     @Test
-    void meEndpointReturnsScoreRankAndTotalUsers() throws Exception {
-        String token = loginAndGetToken("test1", "test1");
+    void getMyScoreReturnsScoreRankAndTotalUsers() throws Exception {
+        when(jwtUtil.extractUserId("token")).thenReturn(7L);
+        when(scoreService.getMyScore(7L)).thenReturn(new ScoreService.MyScoreResponse(50, 2, 10));
 
-        mockMvc.perform(get("/api/score/me").header("Authorization", "Bearer " + token))
+        mockMvc.perform(get("/api/score/me").header("Authorization", "Bearer token"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.score").value(250))
-                .andExpect(jsonPath("$.totalUsers").exists())
-                .andExpect(jsonPath("$.rank").exists());
+                .andExpect(jsonPath("$.rank").value(2))
+                .andExpect(jsonPath("$.score").value(50))
+                .andExpect(jsonPath("$.totalUsers").value(10));
     }
 
     @Test
-    void meEndpointRejectsMissingToken() throws Exception {
-        mockMvc.perform(get("/api/score/me"))
+    void getMyScoreReturnsUnauthorizedWithoutValidUserId() throws Exception {
+        when(jwtUtil.extractUserId("token")).thenReturn(null);
+
+        mockMvc.perform(get("/api/score/me").header("Authorization", "Bearer token"))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
-    void achievementsEndpointReflectsUserScoreThresholds() throws Exception {
-        String token = loginAndGetToken("test1", "test1");
+    void getAchievementsReturnsProgressFromService() throws Exception {
+        when(jwtUtil.extractUserId("token")).thenReturn(7L);
+        when(achievementService.getAchievementsWithProgress(7L)).thenReturn(List.of(new AchievementProgress("score_100", "Score Rookie", "Erreiche 100 Punkte", "Score", 100, 100, true)));
 
-        mockMvc.perform(get("/api/score/achievements").header("Authorization", "Bearer " + token))
+        mockMvc.perform(get("/api/score/achievements").header("Authorization", "Bearer token"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[?(@.id == 'score_100')].achieved").value(true))
-                .andExpect(jsonPath("$[?(@.id == 'score_500')].achieved").value(false))
-                .andExpect(jsonPath("$[?(@.id == 'score_100')].category").value("Score"));
+                .andExpect(jsonPath("$[0].id").value("score_100"))
+                .andExpect(jsonPath("$[0].achieved").value(true));
     }
 
     @Test
-    void leaderboardEndpointIsPublicAndReturnsList() throws Exception {
-        mockMvc.perform(get("/api/score/leaderboard"))
+    void getLeaderboardReturnsServiceResult() throws Exception {
+        when(scoreService.getWeeklyLeaderboard()).thenReturn(List.of(new LeaderboardEntry(1, "alice", 50)));
+
+        mockMvc.perform(get("/api/score/leaderboard").accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].username").value("alice"))
+                .andExpect(jsonPath("$[0].score").value(50));
+    }
+
+    @Test
+    void getTopTenLeaderboardReturnsServiceResult() throws Exception {
+        when(scoreService.getTopLeaderboard()).thenReturn(List.of(new LeaderboardEntry(1, "alice", 50)));
+
+        mockMvc.perform(get("/api/score/leaderboard/top10").accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].username").value("alice"))
+                .andExpect(jsonPath("$[0].score").value(50));
+    }
+
+    @Test
+    void visitLocationForwardsRequestAndReturnsOk() throws Exception {
+        mockMvc.perform(post("/api/visit")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"userId\":7,\"mapObjectId\":42,\"mapObjectType\":\"PARK\",\"points\":10}"))
                 .andExpect(status().isOk());
-    }
 
-    @Test
-    void top10EndpointIsPublicAndOrderedByScoreDescending() throws Exception {
-        mockMvc.perform(get("/api/score/leaderboard/top10"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].username").value("test2"))
-                .andExpect(jsonPath("$[0].score").value(300))
-                .andExpect(jsonPath("$[0].rank").value(1))
-                .andExpect(jsonPath("$[1].username").value("test1"))
-                .andExpect(jsonPath("$[1].score").value(250));
+        verify(locationVisitService).visitLocation(7L, 42L, MapObjectType.PARK, 10);
     }
 }

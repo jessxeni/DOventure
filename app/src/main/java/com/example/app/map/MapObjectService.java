@@ -7,7 +7,11 @@ import com.example.app.user.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
+import java.time.DayOfWeek;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Stream;
@@ -21,6 +25,7 @@ public class MapObjectService {
   private final SightsRepository sightsRepository;
   private final UserService userService;
   private final JwtUtil jwtUtil;
+  private final Clock clock;
 
   public List<? extends MapObjectInterface> getFilteredMapObjects(String category, Boolean isOpen, Boolean visited, Double minRating,
                                                                   String authHeader) {
@@ -74,19 +79,57 @@ public class MapObjectService {
       return true;
     }
     String openingHours = obj.getOpeningHours();
-    if (openingHours == null || !openingHours.contains("-")) {
-      return true; //always open
+    if (openingHours == null || openingHours.isBlank()) {
+      return true;
     }
 
-    String[] parts = openingHours.split("-");
-    String start = parts[0].trim();
-    String end = parts[1].trim();
+    LocalDateTime now = LocalDateTime.now(clock);
+    return isOpen(openingHours.trim(), now.getDayOfWeek(), now.toLocalTime());
+  }
 
-    LocalTime now = LocalTime.now();
-    LocalTime open = LocalTime.parse(start);
-    LocalTime close = LocalTime.parse(end);
+  private boolean isOpen(String openingHours, DayOfWeek day, LocalTime now) {
+    if ("24/7".equalsIgnoreCase(openingHours)) {
+      return true;
+    }
 
-    return now.isAfter(open) && now.isBefore(close);
+    String[] parts = openingHours.split("\\s+");
+    if (parts.length != 2) {
+      return false;
+    }
+
+    boolean validDay = switch (parts[0]) {
+      case "Mo-Fr" -> day != DayOfWeek.SATURDAY && day != DayOfWeek.SUNDAY;
+      case "Mo-Su" -> true;
+      default -> false;
+    };
+
+    String[] hours = parts[1].split("-");
+    if (!validDay || hours.length != 2) {
+      return false;
+    }
+
+    try {
+      int openHour = Integer.parseInt(hours[0]);
+      int closeHour = Integer.parseInt(hours[1]);
+
+      if (openHour == 0 && closeHour == 24) {
+        return true;
+      }
+
+      if (openHour < 0 || openHour > 23 || closeHour < 1 || closeHour > 24) {
+        return false;
+      }
+
+      LocalTime open = LocalTime.of(openHour, 0);
+      if (closeHour == 24) {
+        return !now.isBefore(open);
+      }
+
+      LocalTime close = LocalTime.of(closeHour, 0);
+      return !now.isBefore(open) && now.isBefore(close);
+    } catch (NumberFormatException exception) {
+      return false;
+    }
   }
 
   private boolean filterVisited(MapObjectInterface obj, Boolean visited, String authHeader) {
@@ -99,20 +142,17 @@ public class MapObjectService {
   }
 
   private User getUserFromAuthHeader(String authHeader) {
-    if (authHeader.startsWith("Bearer ")) {
-      authHeader = authHeader.substring(7);
-    }
-    var userId = jwtUtil.extractUserId(authHeader);
-    try {
-      var user = userService.getUser(userId);
-      if (user.isEmpty()) {
-        throw new IllegalArgumentException("No user found");
-      } else {
-        return user.get();
-      }
-    }
-    catch (IllegalArgumentException e) {
+    if (authHeader == null || authHeader.isBlank()) {
       throw new IllegalArgumentException("No user found");
     }
+
+    String token = authHeader.startsWith("Bearer ") ? authHeader.substring(7) : authHeader;
+    Long userId = jwtUtil.extractUserId(token);
+    if (userId == null) {
+      throw new IllegalArgumentException("No user found");
+    }
+
+    return userService.getUser(userId)
+        .orElseThrow(() -> new IllegalArgumentException("No user found"));
   }
 }

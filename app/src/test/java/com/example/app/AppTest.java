@@ -27,7 +27,7 @@ class AppTest {
     @Test
     void healthEndpointIsAvailable() throws Exception {
         mockMvc.perform(get("/actuator/health"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("UP"));
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("UP"));
     }
 }

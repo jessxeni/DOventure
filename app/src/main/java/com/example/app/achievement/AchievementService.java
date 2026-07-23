@@ -1,10 +1,17 @@
 package com.example.app.achievement;
-import com.example.app.user.User;
-import com.example.app.user.UserVisitRepository;
-import org.springframework.stereotype.Service;
-import jakarta.annotation.PostConstruct;
 
-import java.time.ZoneOffset;
+import com.example.app.user.User;
+import com.example.app.user.UserRepository;
+import com.example.app.user.UserVisit;
+import com.example.app.user.UserVisitRepository;
+import jakarta.annotation.PostConstruct;
+import org.springframework.stereotype.Service;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -14,13 +21,15 @@ import java.util.stream.Collectors;
 public class AchievementService {
     private final AchievementRepository achievementRepository;
     private final UserAchievementRepository userAchievementRepository;
-    private final com.example.app.user.UserRepository userRepository;
+    private final UserRepository userRepository;
     private final UserVisitRepository userVisitRepository;
 
-    public AchievementService(AchievementRepository achievementRepository,
-                              UserAchievementRepository userAchievementRepository,
-                              com.example.app.user.UserRepository userRepository,
-                              UserVisitRepository userVisitRepository) {
+    public AchievementService(
+        AchievementRepository achievementRepository,
+        UserAchievementRepository userAchievementRepository,
+        UserRepository userRepository,
+        UserVisitRepository userVisitRepository
+    ) {
         this.achievementRepository = achievementRepository;
         this.userAchievementRepository = userAchievementRepository;
         this.userRepository = userRepository;
@@ -40,10 +49,10 @@ public class AchievementService {
                     new Achievement(null, "score_1000", "Score Legend", "Erreiche 1000 Punkte", "👑", "Score", 1000, true),
                     new Achievement(null, "explorer", "Entdecker", "Besuche 10 verschiedene Orte", "🗺️", "Erkundung", 0, false),
                     new Achievement(null, "speedrunner", "Speedrunner", "Erreiche 200 Punkte an einem Tag", "⚡", "Aktivität", 0, false),
-                    new Achievement(null, "consistent", "Regelmäßig", "Melde dich 7 Tage hintereinander an", "📅", "Aktivität", 0, false)
+                    new Achievement(null, "consistent", "Regelmäßig", "Besuche an 7 Tagen hintereinander mindestens einen Ort", "📅", "Aktivität", 0, false)
             };
 
-              achievementRepository.saveAll(java.util.Arrays.asList(defaultAchievements));
+            achievementRepository.saveAll(Arrays.asList(defaultAchievements));
         }
     }
 
@@ -78,12 +87,12 @@ public class AchievementService {
         }
 
         return achievementRepository.findById(achievementId)
-                .flatMap(achievement -> userRepository.findById(userId)
-                        .map(user -> {
-                            UserAchievement userAchievement = new UserAchievement();
-                            userAchievement.setUser(user);
-                            userAchievement.setAchievement(achievement);
-                            userAchievement.setUnlockedAt(java.time.Instant.now());
+            .flatMap(achievement -> userRepository.findById(userId)
+                .map(user -> {
+                    UserAchievement userAchievement = new UserAchievement();
+                    userAchievement.setUser(user);
+                    userAchievement.setAchievement(achievement);
+                    userAchievement.setUnlockedAt(Instant.now());
 
                             return userAchievementRepository.save(userAchievement);
                         }));
@@ -104,7 +113,7 @@ public class AchievementService {
                 .toList();
     }
 
-    private AchievementProgress buildProgress(Achievement a, User user, List<com.example.app.user.UserVisit> visits, boolean manuallyUnlocked) {
+    private AchievementProgress buildProgress(Achievement a, User user, List<UserVisit> visits, boolean manuallyUnlocked) {
         int requiredCount;
         int progress;
         boolean achieved;
@@ -123,14 +132,25 @@ public class AchievementService {
                 }
                 case "explorer" -> {
                     requiredCount = 10;
-                    progress = Math.min(visits.size(), requiredCount);
-                    achieved = manuallyUnlocked || progress >= requiredCount;
+                    int distinctLocations = (int) visits.stream()
+                        .filter(v -> v.getMapObjectId() != null && v.getMapObjectType() != null)
+                        .map(v -> v.getMapObjectId() + "|" + v.getMapObjectType())
+                        .distinct()
+                        .count();
+                    progress = Math.min(distinctLocations, requiredCount);
+                    achieved = manuallyUnlocked || distinctLocations >= requiredCount;
                 }
                 case "speedrunner" -> {
                     requiredCount = 200;
                     int maxDailyPoints = maxPointsInASingleDay(visits);
                     progress = Math.min(maxDailyPoints, requiredCount);
                     achieved = manuallyUnlocked || maxDailyPoints >= requiredCount;
+                }
+                case "consistent" -> {
+                    requiredCount = 7;
+                    int streak = longestVisitStreak(visits);
+                    progress = Math.min(streak, requiredCount);
+                    achieved = manuallyUnlocked || streak >= requiredCount;
                 }
                 default -> {
                     requiredCount = 1;
@@ -147,15 +167,39 @@ public class AchievementService {
         return new AchievementProgress(a.getCode(), a.getTitle(), a.getDescription(), a.getCategory(), requiredCount, progress, achieved);
     }
 
-    private int maxPointsInASingleDay(List<com.example.app.user.UserVisit> visits) {
+    private int maxPointsInASingleDay(List<UserVisit> visits) {
         return visits.stream()
-                .filter(v -> v.getVisitedAt() != null)
-                .collect(Collectors.groupingBy(
-                        v -> v.getVisitedAt().atZone(ZoneOffset.UTC).toLocalDate(),
-                        Collectors.summingInt(v -> v.getPointsEarned() != null ? v.getPointsEarned() : 0)))
-                .values().stream()
-                .max(Integer::compareTo)
-                .orElse(0);
+            .filter(v -> v.getVisitedAt() != null)
+            .collect(Collectors.groupingBy(
+                v -> v.getVisitedAt().atZone(ZoneId.of("Europe/Berlin")).toLocalDate(),
+                Collectors.summingInt(v -> v.getPointsEarned() != null ? v.getPointsEarned() : 0)
+            ))
+            .values().stream()
+            .max(Integer::compareTo)
+            .orElse(0);
+    }
+
+    private int longestVisitStreak(List<UserVisit> visits) {
+        Set<LocalDate> days = new HashSet<>();
+        for (var visit : visits) {
+            if (visit.getVisitedAt() != null) {
+                days.add(visit.getVisitedAt().atZone(ZoneId.of("Europe/Berlin")).toLocalDate());
+            }
+        }
+
+        int longest = 0;
+        for (LocalDate day : days) {
+            if (!days.contains(day.minusDays(1))) {
+                int current = 1;
+                LocalDate next = day.plusDays(1);
+                while (days.contains(next)) {
+                    current++;
+                    next = next.plusDays(1);
+                }
+                longest = Math.max(longest, current);
+            }
+        }
+        return longest;
     }
 }
 
