@@ -5,7 +5,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.util.Optional;
@@ -43,8 +45,9 @@ class UserServiceTest {
         User input = new User(null, "bob", "bob@example.com", "Bob", "Builder", null, 0, "   ");
 
         assertThatThrownBy(() -> userService.createUser(input))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Password must not be blank");
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("Password must not be blank")
+                .satisfies(ex -> assertThat(((ResponseStatusException) ex).getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
         verify(userRepository, never()).save(any());
     }
 
